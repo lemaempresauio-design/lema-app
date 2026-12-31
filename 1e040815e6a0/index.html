@@ -2,7 +2,7 @@
 <html lang="es">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-NQpAEtZHfm3S5tDIpR37agH7/LUlr3Qx24Sssp0+nno=' 'sha256-j2U3ZZTR/1mR1608oaBkz/lr1Ms8JJgh4cv2CLWDX7c='; style-src 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'self' https://*.firebaseio.com; manifest-src 'self'; worker-src 'self'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-NQpAEtZHfm3S5tDIpR37agH7/LUlr3Qx24Sssp0+nno=' 'sha256-kEiV5+oEoTJITcIvpGN9wZzRo6SLMaZ39ZujRx3LcV4='; style-src 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'self' https://*.firebaseio.com; manifest-src 'self'; worker-src 'self'">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Lema">
@@ -129,11 +129,7 @@ button:focus-visible,summary:focus-visible{outline:3px solid var(--lema);outline
 .marca .chk{width:28px;height:28px;border-radius:50%;border:2px solid #c7c7cc;display:grid;place-items:center;color:transparent;flex:none}
 .marca.si .chk{background:var(--lema);border-color:var(--lema);color:#fff}
 .marca .t,.marca .det{display:block;overflow:visible}.marca .det{line-height:1.4}.grupo{font-size:13px;font-weight:600;color:var(--mute);margin:18px 4px 8px}.suelta{margin-bottom:10px}
-#tele{position:fixed;inset:0;z-index:20;background:#000;color:#fff;display:flex;flex-direction:column}
-#tele .tt{flex:1;overflow:auto;padding:30vh 24px 60vh;font-size:34px;font-weight:600;line-height:1.4;max-width:640px;margin:0 auto}
-#tele em{color:#a1a1a6;font-style:normal}
-#tele .tc{display:flex;gap:10px;justify-content:center;padding:14px 14px calc(14px + env(safe-area-inset-bottom,0px))}
-#tele .tc button{background:#1c1c1e;color:#fff;border-radius:999px;min-width:52px;height:48px;padding:0 20px;font-weight:600;font-size:17px;text-align:center}
+#tele{position:fixed;inset:0;z-index:20;background:#fff;color:var(--ink);display:flex;flex-direction:column}
 #fiesta{position:fixed;inset:0;z-index:30;display:grid;place-items:center;background:rgba(245,245,247,.92);text-align:center;animation:sube .3s both}
 #fiesta svg{width:96px;height:96px;fill:none;stroke:var(--lema);stroke-width:5;stroke-linecap:round;stroke-linejoin:round;display:block;margin:0 auto 14px}
 #fiesta circle{stroke-dasharray:227;stroke-dashoffset:227;animation:traza .5s forwards}#fiesta path{stroke-dasharray:50;stroke-dashoffset:50;animation:traza .4s .4s forwards}
@@ -168,14 +164,17 @@ details .card+.card{margin-top:10px}.fijo:not(:has(button:not([hidden]))){displa
 .seg button,.enlace,.sib,.volver{min-height:44px}.copiar{width:44px;height:44px;margin:-13px 0 -13px 10px}
 button:not(:disabled):active,.ver:active{transform:scale(.97)}button{transition:transform .16s}
 .marca .chk,.prod .chk{border-color:#8e8e93}textarea:focus-visible,a:focus-visible{outline:3px solid var(--lema);outline-offset:2px}
-.tx{position:absolute;right:14px;top:calc(12px + env(safe-area-inset-top,0px));z-index:2;width:44px;height:44px;border-radius:50%;background:#1c1c1e;color:#fff;text-align:center;font-size:17px}
-.cuenta{position:absolute;inset:0;display:grid;place-items:center;font-size:120px;font-weight:700;background:rgba(0,0,0,.75);pointer-events:none}
-.vel{align-self:center;font-size:13px;color:#a1a1a6;min-width:80px}.sig{display:block;margin:40px auto 0;background:#fff;color:#000;border-radius:999px;padding:14px 24px;font-size:17px;font-weight:600}
 @media(max-width:359px){.prods{grid-template-columns:repeat(2,1fr)}}
 @media(prefers-reduced-motion:reduce){.sheet,.veil,button{transition:none}#fiesta,#fiesta *{animation:none}#fiesta circle,#fiesta path{stroke-dashoffset:0}}
-.resumen{display:grid;grid-template-columns:1fr 1fr}#tele .tc{flex-wrap:wrap}.vel{order:9;width:100%;text-align:center}
+.resumen{display:grid;grid-template-columns:1fr 1fr}
 .deshacer{color:var(--lema)}.sheet>.grab+.x{top:6px}.x{margin-bottom:2px;box-shadow:0 0 0 8px var(--bg),0 1px 6px 8px rgba(0,0,0,.06)}
-#tele .tt{padding:20vh 24px 40vh;min-height:0}
+#tele .tt{flex:1;overflow:auto;width:100%;max-width:820px;margin:0 auto;padding:calc(76px + env(safe-area-inset-top,0px)) 24px calc(48px + env(safe-area-inset-bottom,0px));outline:0}
+#tele p{font-size:clamp(24px,5vw,38px);line-height:1.5;margin:0 0 .8em}.tk{font-size:14px;font-weight:600;color:var(--mute);margin-bottom:18px}
+.tx{position:absolute;right:14px;top:calc(12px + env(safe-area-inset-top,0px));z-index:2;width:44px;height:44px;border-radius:50%;background:var(--bg);text-align:center;font-size:17px}
+.sig{display:block;margin:32px auto 0;background:var(--lema);color:#fff;border-radius:999px;padding:14px 24px;font-size:17px;font-weight:600}
+.sheet [data-c="speech"] p,.sheet [data-c="cierre"] p{font-size:19px;line-height:1.5}
+@media(min-width:700px){.page,.sheet{max-width:680px}.sheet [data-c="speech"] p,.sheet [data-c="cierre"] p{font-size:22px}}
+.resumen.nums{display:flex}a.inst{text-decoration:none;color:inherit}
 </style>
 </head>
 <body>
@@ -311,6 +310,13 @@ function pintaPlan(){
  $("#app").innerHTML=h;
 }
 let verTodo=false;
+/* números del mes pasado en Instagram (vienen de Metricool al cargar el plan) */
+function numeros(){
+ const n=DATOS.numeros; if(!n||!n.videos)return "";
+ const f=x=>x.toLocaleString("es-EC"), m=n.mejor;
+ return `<h2>${esc(n.mes)} <span>en números.</span></h2><div class="resumen nums"><div><b>${f(n.videos)}</b><span>${n.videos===1?"Video publicado":"Videos publicados"}</span></div><div><b>${f(n.vistas)}</b><span>Vistas en Instagram</span></div></div>`+
+ (m&&/^https:\/\//.test(m.url)?`<div class="gap"></div><a class="inst" href="${esc(m.url)}" target="_blank" rel="noopener"><span class="ic">${I.avance}</span><span class="b"><span class="t">Tu mejor video</span><span class="d">${f(m.vistas)} vistas</span></span>${I.ch}</a>`:"");
+}
 function pintaAvance(){
  const ps=DATOS.meses[mesActual()].piezas, de=k=>ps.filter(p=>k.includes(estadoDe(p)));
  const listas=de(["programado","publicado"]).length;
@@ -319,6 +325,7 @@ function pintaAvance(){
  h+=`<div class="resumen">${[["Por hacer",["grabar"]],["En edición",["edicion","aprobar"]],["Programados",["programado"]],["Publicados",["publicado"]]].map(([t,k])=>`<div><b>${de(k).length}</b><span>${t}</span></div>`).join("")}</div>`;
  const a=porAprobar();
  if(a.length)h+=`<h2>Para tu aprobación. <span>${a.length}</span></h2><div class="list">${a.map(p=>fila(p,false)).join("")}</div>`;
+ h+=numeros();
  const resto=proximos().map(x=>x.p).filter(p=>estadoDe(p)!=="aprobar");
  if(resto.length||verTodo)h+=`<h2>${verTodo?"Todos.":"Lo próximo."}</h2><div class="list">${(verTodo?ps:resto.slice(0,5)).map(p=>fila(p,estadoDe(p)!=="grabar")).join("")}</div>`;
  if(!verTodo&&ps.length>5)h+=`<div class="gap"></div><button class="btn sec" id="bTodo">Ver todos</button>`;
@@ -383,7 +390,7 @@ const campo=(p,k,n)=>{if(!p[k])return "";const c=local.resp?.[p.clave]?.campos[k
 let abierta=null;
 function pieDe(p){
  const e=estadoDe(p),video=/^https:\/\//.test(p.video||"");
- if(e==="grabar"&&p.speech)return conHueco(p)?`<button class="btn" data-falta>Falta un dato</button>`:`<button class="btn" data-tele="${p.clave}">Modo grabación</button>`;
+ if(e==="grabar"&&p.speech)return conHueco(p)?`<button class="btn" data-falta>Falta un dato</button>`:`<button class="btn" data-tele="${p.clave}">Ver en pantalla completa</button>`;
  if(e==="aprobar"&&!pedido(p))return (video?`<button class="btn" data-ok="${p.clave}">Aprobar</button>`:"")+`<button class="btn sec" data-cambio="${p.clave}">Pedir un cambio</button>`;
  return "";
 }
@@ -443,34 +450,20 @@ function hojaListo(){
  abre(h+`<div class="fijo"><button class="btn" id="bAvisa" hidden></button></div>`);cuentaListo();
 }
 function cuentaListo(){const t=[...document.querySelectorAll("#sheet [data-marca]")],n=t.filter(x=>x.classList.contains("si")).length;$("#cont").textContent=!t.length?"No tienes que preparar nada.":n===t.length?"Todo listo ✓":`${n} de ${t.length} listos`;const b=$("#sheet #bAvisa");if(b){b.hidden=n!==t.length||!t.length;b.textContent="Confirmar"}}
-/* teleprompter: toca el texto para pausar o seguir */
+/* pantalla completa: el guion en grande para decirlo; se pasa con el dedo, no se mueve solo */
 let tele=null;
 function abreTele(id){
- const p=pieza(id),d=document.createElement("div");d.id="tele";d.setAttribute("role","dialog");d.setAttribute("aria-label","Modo grabación");
+ const p=pieza(id),d=document.createElement("div");d.id="tele";d.setAttribute("role","dialog");d.setAttribute("aria-label","Guion en pantalla completa");
  const repite=/escr[ií]b/i.test((val(p,"speech")||"").slice(-160))&&/escr[ií]b/i.test(val(p,"cierre")||"");
- const txt=marcas([val(p,"speech"),repite||/^texto/i.test(val(p,"cierre")||"")?"":((val(p,"cierre")||"").match(/^«([^»]+)»/)||[0,val(p,"cierre")])[1]].filter(Boolean).join(" "));
+ const fin=repite||/^texto/i.test(val(p,"cierre")||"")?"":((val(p,"cierre")||"").match(/^«([^»]+)»/)||[0,val(p,"cierre")])[1];
  const l=porGrabar().filter(x=>x.speech&&!conHueco(x)),sig=l[l.findIndex(x=>x.clave===id)+1];
- d.innerHTML=`<button data-t="fin" class="tx" aria-label="Cerrar">✕</button><div class="cuenta" hidden></div><div class="tt"><p>${txt}</p>${sig?`<button data-t="sig" data-id="${sig.clave}" class="sig">Siguiente video</button>`:""}</div><div class="tc"><button data-t="menos" aria-label="Más lento">−</button><button data-t="play">Empezar</button><button data-t="mas" aria-label="Más rápido">+</button><span class="vel">Velocidad 4</span></div>`;
+ d.innerHTML=`<button data-t="fin" class="tx" aria-label="Cerrar">✕</button><div class="tt" tabindex="0"><div class="tk">${esc(p.titulo)}</div><p>${marcas(val(p,"speech"))}</p>${fin?`<p>${marcas(fin)}</p>`:""}${sig?`<button data-t="sig" data-id="${sig.clave}" class="sig">Siguiente video</button>`:""}</div>`;
  $("#sheet").inert=true;document.body.appendChild(d);
- tele={d,v:40,on:false,y:0,t:0};
- const c=d.querySelector(".tt"),para=()=>{if(tele&&tele.on)pausaTele(false)};
- c.addEventListener("touchmove",para,{passive:true});c.addEventListener("wheel",para,{passive:true});
+ tele={d};
  navigator.wakeLock?.request("screen").then(x=>{if(tele&&tele.d===d)tele.luz=x;else x.release()}).catch(()=>{});
- d.querySelector('[data-t="play"]').focus();
+ d.querySelector(".tt").focus();
 }
-/* 3, 2, 1 antes de que corra el texto */
-function arranca(){
- if(tele.conteo)return;const t=tele,c=t.d.querySelector(".cuenta");let n=3;c.textContent=n;c.hidden=false;
- t.conteo=setInterval(()=>{if(--n){c.textContent=n;return}clearInterval(t.conteo);t.conteo=0;c.hidden=true;if(tele===t)pausaTele(true)},700);
-}
-function correTele(ts){
- if(!tele||!tele.on)return;
- const c=tele.d.querySelector(".tt");tele.y+=tele.v*Math.min(.05,(ts-(tele.t||ts))/1000);tele.t=ts;c.scrollTop=tele.y;
- if(c.scrollTop+c.clientHeight>=c.scrollHeight-1)return pausaTele(false);
- requestAnimationFrame(correTele);
-}
-function pausaTele(sigue){tele.on=sigue;tele.t=0;tele.y=tele.d.querySelector(".tt").scrollTop;tele.d.querySelector('[data-t="play"]').textContent=sigue?"Pausa":"Seguir";if(sigue)requestAnimationFrame(correTele)}
-const cierraTele=()=>{if(tele){tele.on=false;clearInterval(tele.conteo);tele.luz?.release();tele.d.remove();tele=null;$("#sheet").inert=false}};
+const cierraTele=()=>{if(tele){tele.luz?.release();tele.d.remove();tele=null;$("#sheet").inert=false}};
 function celebra(p,titulo="¡Aprobado!",debajo="Sale "+p.fecha.toLowerCase()){
  const d=document.createElement("div");d.id="fiesta";d.setAttribute("role","status");
  d.innerHTML=`<div><svg viewBox="0 0 80 80"><circle cx="40" cy="40" r="36"/><path d="M24 41l11 11 21-23"/></svg><b>${titulo}</b><span>${esc(debajo)}</span><span class="nota">Toca para seguir.</span></div>`;
@@ -480,8 +473,6 @@ document.addEventListener("click",ev=>{
  if(tele){const b=ev.target.closest("[data-t]"),k=b&&b.dataset.t;
   if(k==="fin")return cierraTele();
   if(k==="sig"){const id=b.dataset.id;cierraTele();hojaPieza(id);return abreTele(id)}
-  if(k==="mas"||k==="menos"){tele.v=Math.max(10,Math.min(120,tele.v+(k==="mas"?10:-10)));tele.d.querySelector(".vel").textContent="Velocidad "+tele.v/10}
-  else if(k==="play"||ev.target.closest(".tt")){tele.on?pausaTele(false):tele.y?pausaTele(true):arranca()}
   return}
  const t=ev.target.closest("button,#veil");if(!t)return;
  if(t.id==="veil"||t.hasAttribute("data-x"))return cierra();
