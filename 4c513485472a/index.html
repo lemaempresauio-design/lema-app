@@ -2,7 +2,7 @@
 <html lang="es">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-NQpAEtZHfm3S5tDIpR37agH7/LUlr3Qx24Sssp0+nno=' 'sha256-kEiV5+oEoTJITcIvpGN9wZzRo6SLMaZ39ZujRx3LcV4='; style-src 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'self' https://*.firebaseio.com; manifest-src 'self'; worker-src 'self'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-NQpAEtZHfm3S5tDIpR37agH7/LUlr3Qx24Sssp0+nno=' 'sha256-hHaGlokS8+Sxwld7fJb8uPjHy1EIk1y+yVsPlY2Zvu8='; style-src 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'self' https://*.firebaseio.com; manifest-src 'self'; worker-src 'self'">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Lema">
@@ -313,9 +313,12 @@ let verTodo=false;
 /* números del mes pasado en Instagram (vienen de Metricool al cargar el plan) */
 function numeros(){
  const n=DATOS.numeros; if(!n||!n.videos)return "";
- const f=x=>x.toLocaleString("es-EC"), m=n.mejor;
- return `<h2>${esc(n.mes)} <span>en números.</span></h2><div class="resumen nums"><div><b>${f(n.videos)}</b><span>${n.videos===1?"Video publicado":"Videos publicados"}</span></div><div><b>${f(n.vistas)}</b><span>Vistas en Instagram</span></div></div>`+
- (m&&/^https:\/\//.test(m.url)?`<div class="gap"></div><a class="inst" href="${esc(m.url)}" target="_blank" rel="noopener"><span class="ic">${I.avance}</span><span class="b"><span class="t">Tu mejor video</span><span class="d">${f(m.vistas)} vistas</span></span>${I.ch}</a>`:"");
+ /* solo el mes actual o el anterior: un dato viejo no se muestra */
+ const [a,me]=String(n.periodo||"").split("-").map(Number), edad=(ahora().getFullYear()-a)*12+ahora().getMonth()+1-me;
+ if(!(edad===0||edad===1))return "";
+ const f=x=>Number(x||0).toLocaleString("es-EC"), m=n.mejor;
+ return `<h2>${esc(n.mes)} <span>en números.</span></h2><div class="resumen nums"><div><b>${f(n.videos)}</b><span>${n.videos===1?"Video publicado":"Videos publicados"}</span></div><div><b>${f(n.vistas)}</b><span>Vistas en esos videos</span></div></div>`+
+ (m&&m.vistas&&/^https:\/\//.test(m.url)?`<div class="gap"></div><a class="inst" href="${esc(m.url)}" target="_blank" rel="noopener"><span class="ic">${I.avance}</span><span class="b"><span class="t">Tu mejor video</span><span class="d">${f(m.vistas)} vistas</span></span>${I.ch}</a>`:"");
 }
 function pintaAvance(){
  const ps=DATOS.meses[mesActual()].piezas, de=k=>ps.filter(p=>k.includes(estadoDe(p)));
@@ -460,9 +463,11 @@ function abreTele(id){
  d.innerHTML=`<button data-t="fin" class="tx" aria-label="Cerrar">✕</button><div class="tt" tabindex="0"><div class="tk">${esc(p.titulo)}</div><p>${marcas(val(p,"speech"))}</p>${fin?`<p>${marcas(fin)}</p>`:""}${sig?`<button data-t="sig" data-id="${sig.clave}" class="sig">Siguiente video</button>`:""}</div>`;
  $("#sheet").inert=true;document.body.appendChild(d);
  tele={d};
- navigator.wakeLock?.request("screen").then(x=>{if(tele&&tele.d===d)tele.luz=x;else x.release()}).catch(()=>{});
+ enciende();
  d.querySelector(".tt").focus();
 }
+function enciende(){const d=tele?.d;navigator.wakeLock?.request("screen").then(x=>{if(tele&&tele.d===d)tele.luz=x;else x.release()}).catch(()=>{})}
+document.addEventListener("visibilitychange",()=>{if(tele&&!document.hidden)enciende()});
 const cierraTele=()=>{if(tele){tele.luz?.release();tele.d.remove();tele=null;$("#sheet").inert=false}};
 function celebra(p,titulo="¡Aprobado!",debajo="Sale "+p.fecha.toLowerCase()){
  const d=document.createElement("div");d.id="fiesta";d.setAttribute("role","status");
