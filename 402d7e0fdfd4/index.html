@@ -2,7 +2,7 @@
 <html lang="es">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-7IO0MKGL5xIqQfmJq24KWX2aZQE9lzEqyo1RcVXC+vc=' 'sha256-4GOMsnXG+vYsOwah5mn8pSPkcEzmDib0Q3aWBr0Dd2g='; style-src 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'self' https://*.firebaseio.com https://script.google.com https://script.googleusercontent.com; manifest-src 'self'; worker-src 'self'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-7IO0MKGL5xIqQfmJq24KWX2aZQE9lzEqyo1RcVXC+vc=' 'sha256-WEjqknkpXj+0+s7z+iAC4A61ptLoqNSTrHU4Eezc7ow='; style-src 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'self' https://*.firebaseio.com https://script.google.com https://script.googleusercontent.com; manifest-src 'self'; worker-src 'self'">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Lema Studio">
@@ -163,6 +163,10 @@ details .card+.card{margin-top:10px}.fijo:not(:has(button:not([hidden]))){displa
 .abajo{display:flex;justify-content:space-between;gap:8px;margin:8px 0 -10px}.enlace{font-weight:600;font-size:14px;color:var(--lema);min-height:40px}
 .hecho{display:flex;justify-content:space-between;align-items:center;width:100%;font-weight:600}.btn.gris{background:var(--bg)}
 #fiesta .nota{display:block;font-size:13px;margin-top:14px}.btn:disabled{opacity:.4}
+.destello{animation:destello .8s ease-out}
+@keyframes destello{0%{box-shadow:0 0 0 0 rgba(124,0,0,.45);filter:brightness(1)}35%{box-shadow:0 0 18px 5px rgba(124,0,0,.3);filter:brightness(1.1)}100%{box-shadow:0 0 0 0 rgba(124,0,0,0);filter:brightness(1)}}
+#luz{position:fixed;inset:0;z-index:25;pointer-events:none;opacity:0;box-shadow:inset 0 0 70px rgba(124,0,0,.28);animation:luz .8s ease-out}
+@keyframes luz{0%,100%{opacity:0}35%{opacity:1}}
 #pend{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(80px + env(safe-area-inset-bottom,0px));z-index:25;background:var(--ink);color:#fff;font-size:13px;font-weight:600;padding:8px 14px;border-radius:999px;white-space:nowrap}
 .row .t{display:block;overflow:visible}.row .tu{color:var(--blue);font-weight:600}
 .ic.foto{overflow:hidden}.ic.foto img{width:44px;height:44px;object-fit:contain;border-radius:8px}.ic.foto.cub{padding:0}.ic.foto.cub img{width:100%;height:100%;object-fit:cover;border-radius:0}.prod img{border-radius:10px}
@@ -666,6 +670,14 @@ function pon(ruta,v){
 const hex=async x=>[...new Uint8Array(await crypto.subtle.digest("SHA-256",new TextEncoder().encode(x)))].map(n=>n.toString(16).padStart(2,"0")).join("").slice(0,32);
 async function cifra(o){const iv=crypto.getRandomValues(new Uint8Array(16)),c=new Uint8Array(await crypto.subtle.encrypt({name:"AES-CBC",iv},llaveNube,new TextEncoder().encode(JSON.stringify(o))));return btoa(String.fromCharCode(...iv,...c))}
 async function descifra(t){const b=Uint8Array.from(atob(t),c=>c.charCodeAt(0));return JSON.parse(new TextDecoder().decode(await crypto.subtle.decrypt({name:"AES-CBC",iv:b.slice(0,16)},llaveNube,b.slice(16))))}
+/* guardado: sin letreros, una luz suave en lo que se acaba de marcar */
+let tocado="";
+addEventListener("click",e=>{const b=e.target.closest?.("button");if(b)tocado=b.dataset.marca?`[data-marca="${b.dataset.marca}"]`:""},true);
+function destello(){
+ let v=tocado?[...document.querySelectorAll(tocado)]:[];
+ if(!v.length){const z=document.createElement("div");z.id="luz";document.body.appendChild(z);v=[z];setTimeout(()=>z.remove(),900)}
+ for(const x of v){x.classList.remove("destello");void x.offsetWidth;x.classList.add("destello");setTimeout(()=>x.classList.remove("destello"),900)}
+}
 function aviso(t,quita){let d=$("#pend");if(!d){d=document.createElement("div");d.id="pend";d.setAttribute("role","status");document.body.appendChild(d)}
  clearTimeout(d.q);d.textContent=t;d.hidden=!t;if(quita)d.q=setTimeout(()=>d.hidden=true,quita)}
 const faltaSubir=()=>{const ya=local.nube||{},o=plano();return [...new Set([...Object.keys(o),...Object.keys(ya)])].filter(k=>JSON.stringify(k in o?o[k]:null)!==(ya[k]??"null"))};
@@ -684,7 +696,7 @@ async function sube(){
  }catch(e){fallo++}
  subiendo=false;
  if(fallo){aviso("Pendiente de enviar");clearTimeout(espera);espera=setTimeout(sube,8000)}
- else if(subio){aviso("Guardado ✓",1500);if(!captura&&!$("#sheet").hidden&&$("#sheet [data-pago]"))hojaPago();if(faltaSubir().length)programaSubida()}
+ else if(subio){aviso("");destello();if(!captura&&!$("#sheet").hidden&&$("#sheet [data-pago]"))hojaPago();if(faltaSubir().length)programaSubida()}
 }
 async function recibe(textos){
  let cambio=false;sella();const ya=local.nube=local.nube||{};
