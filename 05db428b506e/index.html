@@ -2,7 +2,7 @@
 <html lang="es">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-7IO0MKGL5xIqQfmJq24KWX2aZQE9lzEqyo1RcVXC+vc=' 'sha256-T2ngTYHpQv08riXD6AvhaLPnK0lUjAbGwTaROmX0RZg='; style-src 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'self' https://*.firebaseio.com https://script.google.com https://script.googleusercontent.com; manifest-src 'self'; worker-src 'self'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-7IO0MKGL5xIqQfmJq24KWX2aZQE9lzEqyo1RcVXC+vc=' 'sha256-iwM52tRcxQ+gE8EcYmwOtPDNRjQ2HUCzBmFJVpGnk7s='; style-src 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'self' https://*.firebaseio.com https://script.google.com https://script.googleusercontent.com; manifest-src 'self'; worker-src 'self'">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="LEMA Studio">
@@ -184,7 +184,7 @@ a.btn,label.btn{display:block;text-align:center;text-decoration:none;cursor:poin
 .dias button.on,.horas button.on{background:var(--lema);color:#fff}.dias button.on span{color:#fff}.inst .d{text-transform:none}
 @media(max-width:340px){.dias button{width:58px}}
 html,body{touch-action:pan-x pan-y}
-.barra{margin:2px 0 8px}.barra svg{display:block;width:100%;height:auto}.barra figcaption{text-align:right;font-size:13px;font-weight:700;color:var(--lema);padding:4px 8px 0}
+.barra{margin:2px 0 8px}.barra>svg{display:block;width:100%;height:auto}.barra figcaption{display:flex;justify-content:flex-end;align-items:center;gap:6px;text-align:right;font-size:13px;font-weight:700;color:var(--lema);padding:6px 12px 0 0}
 </style>
 </head>
 <body>
@@ -369,7 +369,7 @@ function barra(cel){
  }else{   /* Chrome en Android: los puntos van arriba y en vertical */
   g=`<rect width="1170" height="254" rx="56" fill="#f5f5f7"/><rect x="100" y="55" width="750" height="144" rx="72" fill="#fff"/><text x="475" y="140" text-anchor="middle" font-size="37" font-weight="500" fill="#000">uio-design.github.io</text><rect width="1170" height="254" rx="56" fill="#000" opacity=".55"/><circle cx="1040" cy="127" r="76" fill="#fff" stroke="var(--lema)" stroke-width="14"/><g fill="#000"><circle cx="1040" cy="101" r="9"/><circle cx="1040" cy="127" r="9"/><circle cx="1040" cy="153" r="9"/></g>`;
  }
- return `<figure class="barra"><svg viewBox="0 0 1170 254" role="img" aria-label="Los tres puntos están ${cel==="iphone"?"abajo":"arriba"} a la derecha">${g}</svg><figcaption>${cel==="iphone"?"Abajo":"Arriba"}, a la derecha ↗</figcaption></figure>`;
+ return `<figure class="barra"><svg viewBox="0 0 1170 254" role="img" aria-label="Los tres puntos están ${cel==="iphone"?"abajo":"arriba"} a la derecha">${g}</svg><figcaption>${cel==="iphone"?"Abajo":"Arriba"}, a la derecha<svg viewBox="0 0 24 34" width="22" height="31" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"><path d="${cel==="iphone"?"M12 3v27M3 21l9 9 9-9":"M12 31V4M3 13l9-9 9 9"}"/></svg></figcaption></figure>`;
 }
 function hojaInstalar(){
  const cab=`<div style="text-align:center"><img src="${ICO()}" alt="" style="width:64px;height:64px;border-radius:15px;margin-top:4px"><h3>Guarda la app</h3></div>`;
