@@ -2,7 +2,7 @@
 <html lang="es">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-NQpAEtZHfm3S5tDIpR37agH7/LUlr3Qx24Sssp0+nno=' 'sha256-E8WSJbRDRBB691bbVp7rA1Uc0IEOCp32bvGpC2VF2sA='; style-src 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'self' https://*.firebaseio.com; manifest-src 'self'; worker-src 'self'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-NQpAEtZHfm3S5tDIpR37agH7/LUlr3Qx24Sssp0+nno=' 'sha256-j2U3ZZTR/1mR1608oaBkz/lr1Ms8JJgh4cv2CLWDX7c='; style-src 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'self' https://*.firebaseio.com; manifest-src 'self'; worker-src 'self'">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Lema">
@@ -175,6 +175,7 @@ button:not(:disabled):active,.ver:active{transform:scale(.97)}button{transition:
 @media(prefers-reduced-motion:reduce){.sheet,.veil,button{transition:none}#fiesta,#fiesta *{animation:none}#fiesta circle,#fiesta path{stroke-dashoffset:0}}
 .resumen{display:grid;grid-template-columns:1fr 1fr}#tele .tc{flex-wrap:wrap}.vel{order:9;width:100%;text-align:center}
 .deshacer{color:var(--lema)}.sheet>.grab+.x{top:6px}.x{margin-bottom:2px;box-shadow:0 0 0 8px var(--bg),0 1px 6px 8px rgba(0,0,0,.06)}
+#tele .tt{padding:20vh 24px 40vh;min-height:0}
 </style>
 </head>
 <body>
@@ -357,11 +358,14 @@ const resp=id=>((local.resp=local.resp||{})[id]=local.resp[id]||{campos:{},preg:
 const val=(p,k)=>{const c=local.resp?.[p.clave]?.campos[k];if(c&&c.de===p[k])return c.a;let t=p[k];
  /* lo que el cliente responde rellena el hueco del guion */
  for(const [h,i] of Object.entries(p.huecos||{})){const v=local.resp?.[p.clave]?.preg?.[p.confirmar[i]];if(!v||!t||SI.includes(v))continue;
-  if(/cu[aá]nt/i.test(h)){const n=v.match(/\d+(?:[.,]\d+)?(?:\s*(?:a|o|-)\s*\d+(?:[.,]\d+)?)?/);if(n)t=t.split(h).join(n[0])}else t=t.split(h).join(v.trim())}
+  if(/cu[aá]nt/i.test(h)){const n=v.replace(/(entre\s+\d+(?:[.,]\d+)?)\s+y\s+/i,"$1 a ").match(/\d+(?:[.,]\d+)?(?:\s*(?:a|o|-)\s*\d+(?:[.,]\d+)?)?/);if(n)t=t.split(h).join(n[0])}else t=t.split(h).join(v.trim())}
+ if(t&&p.sinNo&&local.resp?.[p.clave]?.preg?.["¿Hay premio?"]==="No")t=t.replace(...p.sinNo);
  return t};
 /* dato que falta (minúscula dentro de la frase); las demás acotaciones en gris son indicaciones para quien graba */
-const HUECO=/\((?:cu[aá]ntos?[^).]*|precio [^)]*|monto|total real|valor de[^)]*|horas|año|X)\)|__+/;
-const conHueco=p=>{const t=val(p,"speech")+" "+(val(p,"cierre")||"");return HUECO.test(t)||Object.keys(p.huecos||{}).some(h=>t.includes(h))};
+const HUECO=/\((?![A-ZÁÉÍÓÚÑ¿«])[^)]*\)|\(X\)|__+/;
+/* lo que se lee al grabar: un cierre que solo describe el texto en pantalla no cuenta */
+const textoGrabado=p=>{const c=val(p,"cierre")||"";return (val(p,"speech")||"")+" "+(/^texto/i.test(c)?"":c)};
+const conHueco=p=>{const t=textoGrabado(p);return HUECO.test(t)||Object.keys(p.huecos||{}).some(h=>t.includes(h))};
 const opciones=(p,i)=>Object.entries(p.huecos||{}).some(([h,n])=>n===i&&/cu[aá]nt/i.test(h))?[]:siNo(p.confirmar[i]);
 const marcas=t=>esc(t).replace(/(\([^)]*\)|\[[^\]]*\])/g,"<em>$1</em>");
 const siNo=q=>/cu[aá]nt[oa]s?\b|^¿antes o después|^¿(a (los |las )?|en |de |con )?(cu[aá]|qu[eé]|c[oó]mo|por qu[eé]|d[oó]nde|nombre|horas|a d[oó]nde)/i.test(q)?[]:/^¿te parece/i.test(q)?["Está bien","Cambiarlo"]:["Sí","No"];
@@ -393,7 +397,7 @@ function hojaPieza(id){
  if(e==="publicado")h+=enlace(p.link,"Ver publicación");
  const pide=pedido(p);if(pide&&e==="aprobar")h+=`<div class="card"><div class="k">Pediste este cambio<button class="edita fija" data-cambio="${p.clave}">Editar</button></div><p>${esc(pide)}</p><button class="antes deshacer" data-nocambio="${p.clave}">Cancelar cambio</button></div>`;
  if(pregunta){const x=local.resp?.[p.clave]?.preg||{};
-  h+=`<div class="card confirma"><div class="k">Confirma estos datos</div>${p.confirmar.map((q,i)=>`<div class="q"><p>${esc(q)}</p><div class="sis">${opciones(p,i).map(v=>`<button class="sib${x[q]===v?" on":""}" data-si="${i}" data-r="${v}" aria-pressed="${x[q]===v}">${v}</button>`).join("")}</div><textarea maxlength="4000" rows="2" data-q="${i}" aria-label="${esc(q)}" placeholder="${opciones(p,i).length?"Si quieres, explica aquí":Object.entries(p.huecos||{}).some(([h,n])=>n===i&&/cu[aá]nt/i.test(h))?"Escribe el número":"Escribe aquí"}">${esc(x[q]&&!SI.includes(x[q])?x[q]:"")}</textarea></div>`).join("")}</div>`;
+  h+=`<div class="card confirma"><div class="k">Confirma estos datos</div>${p.confirmar.map((q,i)=>`<div class="q"><p>${esc(q)}</p><div class="sis">${opciones(p,i).map(v=>`<button class="sib${x[q]===v?" on":""}" data-si="${i}" data-r="${v}" aria-pressed="${x[q]===v}">${v}</button>`).join("")}</div><textarea maxlength="4000" rows="2" data-q="${i}" aria-label="${esc(q)}" placeholder="${opciones(p,i).length&&q!=="¿Hay premio?"?"Si quieres, explica aquí":Object.entries(p.huecos||{}).some(([h,n])=>n===i&&/cu[aá]nt/i.test(h))?"Escribe el número en cifras, por ejemplo 4":p.confirmar[i]==="¿Hay premio?"?"¿Qué premio?":"Escribe aquí"}">${esc(x[q]&&!SI.includes(x[q])?x[q]:"")}</textarea></div>`).join("")}</div>`;
  }
  const c=k=>campo(p,k,CAMPOS.find(x=>x[0]===k)[1]),grabar=e==="grabar";
  h+=c("gancho")+`<details${grabar&&!pregunta?" open":""}><summary><span class="v">Ver guion</span><span class="o">Ocultar guion</span></summary>${["speech","cierre","graba"].map(c).join("")}<details class="mas"><summary><span class="v">Ver más</span><span class="o">Ocultar</span></summary>${["idea","textos"].map(c).join("")}</details></details>`;
@@ -492,9 +496,9 @@ document.addEventListener("click",ev=>{
   c.querySelector("p").outerHTML=`<textarea maxlength="4000" aria-label="${CAMPOS.find(x=>x[0]===k)[1]}" data-txt="${k}" rows="${Math.min(12,Math.ceil(val(p,k).length/32)+1)}">${esc(val(p,k))}</textarea>`;t.textContent="Guardar";c.querySelector(".antes")?.remove();const a=c.querySelector("textarea");crece(a);a.focus();return}
  if(t.dataset.deshacer){const p=pieza(abierta),k=t.dataset.deshacer;if(!confirm("¿Borrar tu cambio?"))return;delete resp(abierta).campos[k];guarda();t.closest("[data-c]").outerHTML=campo(p,k,CAMPOS.find(x=>x[0]===k)[1]);return}
  if(t.hasAttribute("data-editar")){const si=$("#sheet").classList.toggle("editando");t.textContent=si?"Terminar de cambiar":"Cambiar textos";if(si)$("#sheet").querySelectorAll("details").forEach(d=>d.open=true);else $("#sheet").querySelectorAll("textarea[data-txt]").forEach(x=>{const k=x.dataset.txt;x.closest("[data-c]").outerHTML=campo(pieza(abierta),k,CAMPOS.find(c=>c[0]===k)[1])});return}
- if(t.hasAttribute("data-falta")){const sh=$("#sheet"),p=pieza(abierta),i=Object.values(p.huecos||{})[0],q=sh.querySelector(`[data-q="${i}"]`);
+ if(t.hasAttribute("data-falta")){const sh=$("#sheet"),p=pieza(abierta),t2=textoGrabado(p),i=Object.entries(p.huecos||{}).find(([h])=>t2.includes(h))?.[1],q=sh.querySelector(`[data-q="${i}"]`);
   if(q){q.scrollIntoView({block:"center"});return q.focus({preventScroll:true})}
-  const k=HUECO.test(val(p,"cierre")||"")&&!HUECO.test(val(p,"speech"))?"cierre":"speech";sh.classList.add("editando");sh.querySelector("details").open=true;const c=sh.querySelector(`[data-edita="${k}"]`);if(c.textContent!=="Guardar")c.click();return sh.querySelector(`[data-txt="${k}"]`).focus()}
+  const k=HUECO.test(val(p,"speech"))?"speech":"cierre";sh.classList.add("editando");sh.querySelector("details").open=true;const c=sh.querySelector(`[data-edita="${k}"]`);if(c.textContent!=="Guardar")c.click();return sh.querySelector(`[data-txt="${k}"]`).focus()}
  if(t.dataset.nocambio){delete resp(t.dataset.nocambio).pide;guarda();pinta();return hojaPieza(t.dataset.nocambio)}
  if(t.dataset.noaprobar){delete local.est[t.dataset.noaprobar];guarda();pinta();return hojaPieza(t.dataset.noaprobar)}
  if(t.id==="bTodo"){verTodo=true;return pinta()}
