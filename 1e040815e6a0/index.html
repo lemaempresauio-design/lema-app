@@ -2,7 +2,7 @@
 <html lang="es">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-30jgrOROeDWN3DIt3DLo6vVfnXQ3Xv0x8DnZNc+pViM=' 'sha256-5WtXGlL1Mwd+xrkDRNHQ//v7Zwc+Vv4+Ebey7sQBoAk='; style-src 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'self' https://*.firebaseio.com https://script.google.com https://script.googleusercontent.com; manifest-src 'self'; worker-src 'self'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-7IO0MKGL5xIqQfmJq24KWX2aZQE9lzEqyo1RcVXC+vc=' 'sha256-5WtXGlL1Mwd+xrkDRNHQ//v7Zwc+Vv4+Ebey7sQBoAk='; style-src 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'self' https://*.firebaseio.com https://script.google.com https://script.googleusercontent.com; manifest-src 'self'; worker-src 'self'">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Lema">
@@ -714,7 +714,7 @@ if("serviceWorker" in navigator&&isSecureContext)navigator.serviceWorker.registe
  if(!k)return nota("Abre el enlace que te envió Lema, o pégalo aquí.",true);
  try{localStorage.setItem(G,k)}catch(e){}
  if(location.hash.slice(1)!==k)history.replaceState(history.state,"","#"+k);
- window.__AGENDA="";window.__K=k;window.__DB="https://lema-app-cf669-default-rtdb.firebaseio.com";
+ window.__AGENDA="https://script.google.com/macros/s/AKfycbwFMev13rbIvSUryFPajht4tMSaiRcE7Z-c3mE9PRSXVtMiYoLRmNdKDku_WA6Gg8ZuGw/exec";window.__K=k;window.__DB="https://lema-app-cf669-default-rtdb.firebaseio.com";
  const s=document.createElement("script");s.textContent=document.getElementById("codigo").textContent.replace("/*DATOS*/null/*FIN*/","window.__D");document.body.appendChild(s);
  addEventListener("visibilitychange",async()=>{if(document.hidden||!document.getElementById("sheet").hidden)return;try{const n=await pide();if(n.length!==b.length||n.some((v,i)=>v!==b[i]))location.reload()}catch(e){}});
 })();
