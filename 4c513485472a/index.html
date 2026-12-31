@@ -2,7 +2,7 @@
 <html lang="es">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-NQpAEtZHfm3S5tDIpR37agH7/LUlr3Qx24Sssp0+nno=' 'sha256-BLL8Z1XsbSTnfVW4M0NIST06+TIa2nL9UVxaENYLLjQ='; style-src 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'self' https://*.firebaseio.com; manifest-src 'self'; worker-src 'self'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-NQpAEtZHfm3S5tDIpR37agH7/LUlr3Qx24Sssp0+nno=' 'sha256-E8WSJbRDRBB691bbVp7rA1Uc0IEOCp32bvGpC2VF2sA='; style-src 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'self' https://*.firebaseio.com; manifest-src 'self'; worker-src 'self'">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Lema">
@@ -173,6 +173,8 @@ button:not(:disabled):active,.ver:active{transform:scale(.97)}button{transition:
 .vel{align-self:center;font-size:13px;color:#a1a1a6;min-width:80px}.sig{display:block;margin:40px auto 0;background:#fff;color:#000;border-radius:999px;padding:14px 24px;font-size:17px;font-weight:600}
 @media(max-width:359px){.prods{grid-template-columns:repeat(2,1fr)}}
 @media(prefers-reduced-motion:reduce){.sheet,.veil,button{transition:none}#fiesta,#fiesta *{animation:none}#fiesta circle,#fiesta path{stroke-dashoffset:0}}
+.resumen{display:grid;grid-template-columns:1fr 1fr}#tele .tc{flex-wrap:wrap}.vel{order:9;width:100%;text-align:center}
+.deshacer{color:var(--lema)}.sheet>.grab+.x{top:6px}.x{margin-bottom:2px;box-shadow:0 0 0 8px var(--bg),0 1px 6px 8px rgba(0,0,0,.06)}
 </style>
 </head>
 <body>
@@ -313,7 +315,7 @@ function pintaAvance(){
  const listas=de(["programado","publicado"]).length;
  let h=cabecera()+`<h1>Avance.</h1>`;
  h+=`<h2>${listas} de ${ps.length} <span>listos.</span></h2><div class="bar"><i style="width:${ps.length?Math.round(listas/ps.length*100):0}%"></i></div>`;
- h+=`<div class="resumen">${[["Por hacer",["grabar"]],["En edición",["edicion"]],["Programados",["programado"]],["Publicados",["publicado"]]].map(([t,k])=>`<div><b>${de(k).length}</b><span>${t}</span></div>`).join("")}</div>`;
+ h+=`<div class="resumen">${[["Por hacer",["grabar"]],["En edición",["edicion","aprobar"]],["Programados",["programado"]],["Publicados",["publicado"]]].map(([t,k])=>`<div><b>${de(k).length}</b><span>${t}</span></div>`).join("")}</div>`;
  const a=porAprobar();
  if(a.length)h+=`<h2>Para tu aprobación. <span>${a.length}</span></h2><div class="list">${a.map(p=>fila(p,false)).join("")}</div>`;
  const resto=proximos().map(x=>x.p).filter(p=>estadoDe(p)!=="aprobar");
@@ -324,7 +326,7 @@ function pintaAvance(){
 const pedido=p=>{const x=local.resp?.[p.clave]?.pide;return x&&x.r===(p.ronda||0)?x.x:""};
 const porAprobar=()=>DATOS.meses.flatMap(m=>m.piezas).filter(p=>estadoDe(p)==="aprobar"&&!pedido(p));
 function pintaTabs(){
- const n=porAprobar().length;
+ const n=porAprobar().filter(p=>/^https:\/\//.test(p.video||"")).length;
  $("#tabs").innerHTML=[["hoy","Hoy"],["plan","Plan"],["avance","Avance"]].map(([v,t])=>`<button data-v="${v}" class="${vista===v?"on":""}"${vista===v?' aria-current="page"':""}>${I[v]}${t}${v==="avance"&&n?`<span class="dot">${n}</span>`:""}</button>`).join("");
 }
 function pinta(anima){({hoy:pintaHoy,plan:pintaPlan,avance:pintaAvance})[vista]();pintaTabs();$("#app").classList.toggle("entra",!!anima)}
@@ -354,14 +356,18 @@ addEventListener("keydown",e=>{if(e.key==="Escape"){if(tele)return cierraTele();
 const resp=id=>((local.resp=local.resp||{})[id]=local.resp[id]||{campos:{},preg:{}});
 const val=(p,k)=>{const c=local.resp?.[p.clave]?.campos[k];if(c&&c.de===p[k])return c.a;let t=p[k];
  /* lo que el cliente responde rellena el hueco del guion */
- for(const [h,i] of Object.entries(p.huecos||{})){const v=local.resp?.[p.clave]?.preg?.[p.confirmar[i]];if(v&&t)t=t.split(h).join((v.match(/^\s*[\d.,]+/)||[v])[0].trim())}
+ for(const [h,i] of Object.entries(p.huecos||{})){const v=local.resp?.[p.clave]?.preg?.[p.confirmar[i]];if(!v||!t||SI.includes(v))continue;
+  if(/cu[aá]nt/i.test(h)){const n=v.match(/\d+(?:[.,]\d+)?(?:\s*(?:a|o|-)\s*\d+(?:[.,]\d+)?)?/);if(n)t=t.split(h).join(n[0])}else t=t.split(h).join(v.trim())}
  return t};
-const HUECO=/\((?:cu[aá]nt[^)]*|X)\)|__+/i;
+/* dato que falta (minúscula dentro de la frase); las demás acotaciones en gris son indicaciones para quien graba */
+const HUECO=/\((?:cu[aá]ntos?[^).]*|precio [^)]*|monto|total real|valor de[^)]*|horas|año|X)\)|__+/;
+const conHueco=p=>{const t=val(p,"speech")+" "+(val(p,"cierre")||"");return HUECO.test(t)||Object.keys(p.huecos||{}).some(h=>t.includes(h))};
+const opciones=(p,i)=>Object.entries(p.huecos||{}).some(([h,n])=>n===i&&/cu[aá]nt/i.test(h))?[]:siNo(p.confirmar[i]);
 const marcas=t=>esc(t).replace(/(\([^)]*\)|\[[^\]]*\])/g,"<em>$1</em>");
-const siNo=q=>/^¿(cu[aá]|qu[eé]|c[oó]mo|por qu[eé]|d[oó]nde|nombre|horas|a (cu[aá]|d[oó]nde|qu[eé]))/i.test(q)?[]:/^¿te parece/i.test(q)?["Está bien","Cambiarlo"]:["Sí","No"];
+const siNo=q=>/cu[aá]nt[oa]s?\b|^¿antes o después|^¿(a (los |las )?|en |de |con )?(cu[aá]|qu[eé]|c[oó]mo|por qu[eé]|d[oó]nde|nombre|horas|a d[oó]nde)/i.test(q)?[]:/^¿te parece/i.test(q)?["Está bien","Cambiarlo"]:["Sí","No"];
 const SI=["Sí","No","Sí, está bien","Está bien","Cambiarlo"];
 const sinResponder=p=>(p.confirmar||[]).filter(q=>!local.resp?.[p.clave]?.preg?.[q]).length;
-function porConfirmar(){const l=DATOS.meses.flatMap(m=>m.piezas.map(p=>({p,d:fechaDe(p,m)}))).filter(x=>x.p.confirmar&&["grabar","edicion"].includes(estadoDe(x.p))&&sinResponder(x.p)).sort((a,b)=>a.d-b.d),cerca=l.filter(x=>(x.d-ahora())/864e5<=21);return (cerca.length?cerca:l.slice(0,4)).map(x=>x.p)}
+function porConfirmar(){const l=DATOS.meses.flatMap(m=>m.piezas.map(p=>({p,d:fechaDe(p,m)}))).filter(x=>x.p.confirmar&&["grabar","edicion"].includes(estadoDe(x.p))&&x.d>=ahora()&&sinResponder(x.p)).sort((a,b)=>a.d-b.d),cerca=l.filter(x=>(x.d-ahora())/864e5<=21);return (cerca.length?cerca:l.slice(0,4)).map(x=>x.p)}
 function hojaDatos(){
  const l=porConfirmar();
  const estado=p=>{const f=sinResponder(p);return `${f} pregunta${f===1?"":"s"}`};
@@ -371,6 +377,12 @@ const CAMPOS=[["gancho","Gancho"],["idea","La idea"],["speech","Guion"],["cierre
 const campo=(p,k,n)=>{if(!p[k])return "";const c=local.resp?.[p.clave]?.campos[k],mio=c&&c.de===p[k]&&c.a!==c.de,viejo=c&&c.de!==p[k]&&c.a!==p[k];
  return `<div class="card" data-c="${k}"><div class="k">${n}<button class="edita" data-edita="${k}" aria-label="Cambiar ${n.toLowerCase()}">Cambiar</button></div><p>${marcas(val(p,k))}</p>${mio?`<button class="antes deshacer" data-deshacer="${k}">Cambiado · Deshacer</button>`:""}${viejo?`<div class="antes">Tu cambio anterior: ${esc(c.a)}</div>`:""}</div>`};
 let abierta=null;
+function pieDe(p){
+ const e=estadoDe(p),video=/^https:\/\//.test(p.video||"");
+ if(e==="grabar"&&p.speech)return conHueco(p)?`<button class="btn" data-falta>Falta un dato</button>`:`<button class="btn" data-tele="${p.clave}">Modo grabación</button>`;
+ if(e==="aprobar"&&!pedido(p))return (video?`<button class="btn" data-ok="${p.clave}">Aprobar</button>`:"")+`<button class="btn sec" data-cambio="${p.clave}">Pedir un cambio</button>`;
+ return "";
+}
 function hojaPieza(id){
  const p=pieza(id);
  if(!p)return;abierta=id;const e=estadoDe(p),n={grabar:1,edicion:2,aprobar:3,programado:3,publicado:4}[e],video=p.tipo==="reel",pregunta=p.confirmar&&["grabar","edicion"].includes(e);
@@ -381,17 +393,14 @@ function hojaPieza(id){
  if(e==="publicado")h+=enlace(p.link,"Ver publicación");
  const pide=pedido(p);if(pide&&e==="aprobar")h+=`<div class="card"><div class="k">Pediste este cambio<button class="edita fija" data-cambio="${p.clave}">Editar</button></div><p>${esc(pide)}</p><button class="antes deshacer" data-nocambio="${p.clave}">Cancelar cambio</button></div>`;
  if(pregunta){const x=local.resp?.[p.clave]?.preg||{};
-  h+=`<div class="card confirma"><div class="k">Confirma estos datos</div>${p.confirmar.map((q,i)=>`<div class="q"><p>${esc(q)}</p><div class="sis">${siNo(q).map(v=>`<button class="sib${x[q]===v?" on":""}" data-si="${i}" data-r="${v}" aria-pressed="${x[q]===v}">${v}</button>`).join("")}</div><textarea maxlength="4000" rows="2" data-q="${i}" aria-label="${esc(q)}" placeholder="${siNo(q).length?"Si quieres, explica aquí":"Escribe aquí"}">${esc(x[q]&&!SI.includes(x[q])?x[q]:"")}</textarea></div>`).join("")}</div>`;
+  h+=`<div class="card confirma"><div class="k">Confirma estos datos</div>${p.confirmar.map((q,i)=>`<div class="q"><p>${esc(q)}</p><div class="sis">${opciones(p,i).map(v=>`<button class="sib${x[q]===v?" on":""}" data-si="${i}" data-r="${v}" aria-pressed="${x[q]===v}">${v}</button>`).join("")}</div><textarea maxlength="4000" rows="2" data-q="${i}" aria-label="${esc(q)}" placeholder="${opciones(p,i).length?"Si quieres, explica aquí":Object.entries(p.huecos||{}).some(([h,n])=>n===i&&/cu[aá]nt/i.test(h))?"Escribe el número":"Escribe aquí"}">${esc(x[q]&&!SI.includes(x[q])?x[q]:"")}</textarea></div>`).join("")}</div>`;
  }
  const c=k=>campo(p,k,CAMPOS.find(x=>x[0]===k)[1]),grabar=e==="grabar";
  h+=c("gancho")+`<details${grabar&&!pregunta?" open":""}><summary><span class="v">Ver guion</span><span class="o">Ocultar guion</span></summary>${["speech","cierre","graba"].map(c).join("")}<details class="mas"><summary><span class="v">Ver más</span><span class="o">Ocultar</span></summary>${["idea","textos"].map(c).join("")}</details></details>`;
  if(e!=="publicado")h+=`<button class="enlace editar" data-editar>Cambiar textos</button>`;
  if(e==="programado"&&p.estado==="aprobar")h+=`<div class="gap"></div><button class="btn sec" data-noaprobar="${p.clave}">Deshacer aprobación</button>`;
- let pie="";
- if(grabar&&p.speech)pie=HUECO.test(val(p,"speech")+" "+(val(p,"cierre")||""))?`<button class="btn" data-falta>Falta un dato</button>`:`<button class="btn" data-tele="${p.clave}">Modo grabación</button>`;
- if(e==="aprobar"&&!pide)pie=(/^https:\/\//.test(p.video||"")?`<button class="btn" data-ok="${p.clave}">Aprobar</button>`:"")+`<button class="btn sec" data-cambio="${p.clave}">Pedir un cambio</button>`;
  $("#sheet").classList.remove("editando");
- abre(h+`<div class="fijo">${pie}</div>`);
+ abre(h+`<div class="fijo">${pieDe(p)}</div>`);
 }
 const crece=t=>{t.style.height="auto";t.style.height=t.scrollHeight+2+"px"};
 $("#sheet").addEventListener("input",ev=>{
@@ -401,6 +410,8 @@ $("#sheet").addEventListener("input",ev=>{
  else if(t.dataset.txt){const k=t.dataset.txt;resp(abierta).campos[k]={de:p[k],a:t.value.trim()||p[k]}}
  else return;
  crece(t);guarda();
+ /* solo cambia el pie y el guion: el teclado no se cierra */
+ if(p.huecos){$("#sheet .fijo").innerHTML=pieDe(p);const g=$('#sheet [data-c="speech"]>p');if(g)g.innerHTML=marcas(val(p,"speech"))}
 });
 const COPIA='<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="11" height="11" rx="3"/><path d="M5 15a2 2 0 0 1-1-2V6a2 2 0 0 1 2-2h7a2 2 0 0 1 2 1"/></svg>';
 const LISTO='<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>';
@@ -416,7 +427,7 @@ function hojaPago(){
  h+=enviado()?`<div class="card"><p>Adjunta la foto en el chat.</p></div><div class="gap"></div><button class="btn sec" id="bComp">Volver a enviar</button>`:preguntaPago?`<div class="card"><p>¿Enviaste el comprobante?</p></div><div class="gap"></div><button class="btn" id="bPagado">Sí, lo envié</button><div class="gap"></div><button class="btn sec" id="bNoPagado">Todavía no</button>`:`<button class="btn" id="bComp">Enviar comprobante por WhatsApp</button>`;
  abre(h);
 }
-const porGrabar=()=>DATOS.meses.flatMap(m=>m.piezas.map(p=>({p,d:fechaDe(p,m)}))).filter(x=>estadoDe(x.p)==="grabar"&&(ahora()-x.d)/864e5<=14).sort((a,b)=>a.d-b.d).slice(0,4).map(x=>x.p);
+const porGrabar=()=>DATOS.meses.flatMap(m=>m.piezas.map(p=>({p,d:fechaDe(p,m)}))).filter(x=>estadoDe(x.p)==="grabar"&&(ahora()-x.d)/864e5<=14).sort((a,b)=>(a.d<ahora())-(b.d<ahora())||a.d-b.d).slice(0,4).map(x=>x.p);
 function hojaListo(){
  const l=local.listo||{},nom=DATOS.productos||{};
  const marca=(k,texto,foto)=>`<button class="row marca${l[k]?" si":""}" data-marca="${k}" aria-pressed="${!!l[k]}"><span class="chk">${LISTO}</span><span class="b"><span class="t">${esc(texto)}</span></span>${foto?`<span class="ic foto"><img src="img/${foto}.webp" alt=""></span>`:""}</button>`;
@@ -434,7 +445,7 @@ function abreTele(id){
  const p=pieza(id),d=document.createElement("div");d.id="tele";d.setAttribute("role","dialog");d.setAttribute("aria-label","Modo grabación");
  const repite=/escr[ií]b/i.test((val(p,"speech")||"").slice(-160))&&/escr[ií]b/i.test(val(p,"cierre")||"");
  const txt=marcas([val(p,"speech"),repite||/^texto/i.test(val(p,"cierre")||"")?"":((val(p,"cierre")||"").match(/^«([^»]+)»/)||[0,val(p,"cierre")])[1]].filter(Boolean).join(" "));
- const l=porGrabar().filter(x=>x.speech),sig=l[l.findIndex(x=>x.clave===id)+1];
+ const l=porGrabar().filter(x=>x.speech&&!conHueco(x)),sig=l[l.findIndex(x=>x.clave===id)+1];
  d.innerHTML=`<button data-t="fin" class="tx" aria-label="Cerrar">✕</button><div class="cuenta" hidden></div><div class="tt"><p>${txt}</p>${sig?`<button data-t="sig" data-id="${sig.clave}" class="sig">Siguiente video</button>`:""}</div><div class="tc"><button data-t="menos" aria-label="Más lento">−</button><button data-t="play">Empezar</button><button data-t="mas" aria-label="Más rápido">+</button><span class="vel">Velocidad 4</span></div>`;
  $("#sheet").inert=true;document.body.appendChild(d);
  tele={d,v:40,on:false,y:0,t:0};
@@ -475,13 +486,15 @@ document.addEventListener("click",ev=>{
  if(t.dataset.p){hojaPieza(t.dataset.p);if(t.dataset.lista)$("#sheet .x").insertAdjacentHTML("afterend",`<button class="volver" id="bDatos">‹ Volver a la lista</button>`);return}
  
  if(t.id==="bDatos")return hojaDatos();
- if(t.dataset.si!==undefined){const p=pieza(abierta),q=p.confirmar[+t.dataset.si],x=resp(abierta).preg,v=t.dataset.r,on=x[q]!==v;on?x[q]=v:delete x[q];guarda();t.parentNode.querySelectorAll(".sib").forEach(b=>{const s=on&&b===t;b.classList.toggle("on",s);b.setAttribute("aria-pressed",s)});t.closest(".q").querySelector("textarea").value="";const b=$("#sheet [data-falta]");if(b&&!HUECO.test(val(p,"speech")))return hojaPieza(abierta);return}
+ if(t.dataset.si!==undefined){const p=pieza(abierta),q=p.confirmar[+t.dataset.si],x=resp(abierta).preg,v=t.dataset.r,on=x[q]!==v;on?x[q]=v:delete x[q];guarda();t.parentNode.querySelectorAll(".sib").forEach(b=>{const s=on&&b===t;b.classList.toggle("on",s);b.setAttribute("aria-pressed",s)});t.closest(".q").querySelector("textarea").value="";if(p.huecos){$("#sheet .fijo").innerHTML=pieDe(p);const g=$('#sheet [data-c="speech"]>p');if(g)g.innerHTML=marcas(val(p,"speech"))}return}
  if(t.dataset.edita){const p=pieza(abierta),k=t.dataset.edita,c=t.closest("[data-c]");
   if(t.textContent==="Guardar"){c.outerHTML=campo(p,k,CAMPOS.find(x=>x[0]===k)[1]);return}
   c.querySelector("p").outerHTML=`<textarea maxlength="4000" aria-label="${CAMPOS.find(x=>x[0]===k)[1]}" data-txt="${k}" rows="${Math.min(12,Math.ceil(val(p,k).length/32)+1)}">${esc(val(p,k))}</textarea>`;t.textContent="Guardar";c.querySelector(".antes")?.remove();const a=c.querySelector("textarea");crece(a);a.focus();return}
  if(t.dataset.deshacer){const p=pieza(abierta),k=t.dataset.deshacer;if(!confirm("¿Borrar tu cambio?"))return;delete resp(abierta).campos[k];guarda();t.closest("[data-c]").outerHTML=campo(p,k,CAMPOS.find(x=>x[0]===k)[1]);return}
- if(t.hasAttribute("data-editar")){const si=$("#sheet").classList.toggle("editando");t.textContent=si?"Terminar de cambiar":"Cambiar textos";if(si)$("#sheet").querySelectorAll("details").forEach(d=>d.open=true);return}
- if(t.hasAttribute("data-falta")){const s=$("#sheet"),q=s.querySelector(".confirma");if(q&&abierta&&pieza(abierta).huecos)return q.scrollIntoView({behavior:"smooth",block:"center"});s.classList.add("editando");s.querySelector("details").open=true;return s.querySelector('[data-edita="speech"]').click()}
+ if(t.hasAttribute("data-editar")){const si=$("#sheet").classList.toggle("editando");t.textContent=si?"Terminar de cambiar":"Cambiar textos";if(si)$("#sheet").querySelectorAll("details").forEach(d=>d.open=true);else $("#sheet").querySelectorAll("textarea[data-txt]").forEach(x=>{const k=x.dataset.txt;x.closest("[data-c]").outerHTML=campo(pieza(abierta),k,CAMPOS.find(c=>c[0]===k)[1])});return}
+ if(t.hasAttribute("data-falta")){const sh=$("#sheet"),p=pieza(abierta),i=Object.values(p.huecos||{})[0],q=sh.querySelector(`[data-q="${i}"]`);
+  if(q){q.scrollIntoView({block:"center"});return q.focus({preventScroll:true})}
+  const k=HUECO.test(val(p,"cierre")||"")&&!HUECO.test(val(p,"speech"))?"cierre":"speech";sh.classList.add("editando");sh.querySelector("details").open=true;const c=sh.querySelector(`[data-edita="${k}"]`);if(c.textContent!=="Guardar")c.click();return sh.querySelector(`[data-txt="${k}"]`).focus()}
  if(t.dataset.nocambio){delete resp(t.dataset.nocambio).pide;guarda();pinta();return hojaPieza(t.dataset.nocambio)}
  if(t.dataset.noaprobar){delete local.est[t.dataset.noaprobar];guarda();pinta();return hojaPieza(t.dataset.noaprobar)}
  if(t.id==="bTodo"){verTodo=true;return pinta()}
