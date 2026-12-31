@@ -1,5 +1,5 @@
 // Guarda la app en el celular. Pide lo nuevo; si no hay señal o tarda más de 3 s, usa lo guardado.
-const PRE="lema-dcadd0679023-", C=PRE+"9366f2b4";
+const PRE="lema-dcadd0679023-", C=PRE+"ac1f5028";
 const TODO=["./","app.webmanifest","icono.png","datos.bin","img/perfil.webp","img/vi-01.webp","img/vi-02.webp","img/vi-03.webp","img/vi-04.webp","img/vi-05.webp","img/vi-06.webp","img/vi-07.webp","img/vi-08.webp","img/vi-09.webp","img/vi-10.webp","img/vi-11.webp","img/vi-12.webp","img/vii-asesora.webp","img/vii-boletos.webp","img/vii-bus.webp","img/vii-datos.webp","img/vii-fotos2.webp","img/vii-huevo.webp","img/vii-laptop.webp","img/vii-permiso.webp","img/vii-postal_playa.webp","img/vii-postal_tortuga.webp","img/vii-sobres.webp","img/vii-tres_postales.webp"];
 self.addEventListener("install",e=>e.waitUntil(caches.open(C).then(k=>k.addAll(TODO.map(u=>new Request(u,{cache:"reload"})))).then(()=>self.skipWaiting())));
 self.addEventListener("activate",e=>e.waitUntil(caches.keys().then(l=>Promise.all(l.filter(n=>(n.startsWith(PRE)&&n!==C)||n==="lema-v1").map(n=>caches.delete(n)))).then(()=>clients.claim())));
