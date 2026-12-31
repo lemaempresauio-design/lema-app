@@ -2,7 +2,7 @@
 <html lang="es">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-7IO0MKGL5xIqQfmJq24KWX2aZQE9lzEqyo1RcVXC+vc=' 'sha256-PmcricfQaHCQj0sbXKO2z5BIX/x8dxszslKUS1pUetA='; style-src 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'self' https://*.firebaseio.com https://script.google.com https://script.googleusercontent.com; manifest-src 'self'; worker-src 'self'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-7IO0MKGL5xIqQfmJq24KWX2aZQE9lzEqyo1RcVXC+vc=' 'sha256-T2ngTYHpQv08riXD6AvhaLPnK0lUjAbGwTaROmX0RZg='; style-src 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'self' https://*.firebaseio.com https://script.google.com https://script.googleusercontent.com; manifest-src 'self'; worker-src 'self'">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="LEMA Studio">
@@ -184,6 +184,7 @@ a.btn,label.btn{display:block;text-align:center;text-decoration:none;cursor:poin
 .dias button.on,.horas button.on{background:var(--lema);color:#fff}.dias button.on span{color:#fff}.inst .d{text-transform:none}
 @media(max-width:340px){.dias button{width:58px}}
 html,body{touch-action:pan-x pan-y}
+.barra{margin:2px 0 8px}.barra svg{display:block;width:100%;height:auto}.barra figcaption{text-align:right;font-size:13px;font-weight:700;color:var(--lema);padding:4px 8px 0}
 </style>
 </head>
 <body>
@@ -360,13 +361,23 @@ function instalar(){
 }
 /* primero pregunta el celular; después, los pasos de ese celular */
 let celular="";
+/* dibujo de la barra del navegador, apagada, con los tres puntos encendidos */
+function barra(cel){
+ let g;
+ if(cel==="iphone"){   /* copia de la barra de Safari: todo apagado menos los tres puntos */
+  g=`<rect width="1170" height="254" rx="56" fill="#f5f5f7"/><g fill="#fff"><circle cx="174" cy="127" r="72"/><rect x="270" y="55" width="630" height="144" rx="72"/></g><g fill="none" stroke="#1c1c1e" stroke-width="9" stroke-linecap="round" stroke-linejoin="round"><path d="M183 103l-26 24 26 24"/><rect x="321" y="103" width="42" height="26" rx="6"/><path d="M321 141h42M321 154h28"/><path d="M853 129a19 19 0 1 1-19-19h9M834 99l11 11-11 11"/></g><text x="592" y="140" text-anchor="middle" font-size="37" font-weight="500" fill="#000">uio-design.github.io</text><rect width="1170" height="254" rx="56" fill="#000" opacity=".55"/><circle cx="996" cy="127" r="76" fill="#fff" stroke="var(--lema)" stroke-width="14"/><g fill="#000"><circle cx="970" cy="127" r="9"/><circle cx="996" cy="127" r="9"/><circle cx="1022" cy="127" r="9"/></g>`;
+ }else{   /* Chrome en Android: los puntos van arriba y en vertical */
+  g=`<rect width="1170" height="254" rx="56" fill="#f5f5f7"/><rect x="100" y="55" width="750" height="144" rx="72" fill="#fff"/><text x="475" y="140" text-anchor="middle" font-size="37" font-weight="500" fill="#000">uio-design.github.io</text><rect width="1170" height="254" rx="56" fill="#000" opacity=".55"/><circle cx="1040" cy="127" r="76" fill="#fff" stroke="var(--lema)" stroke-width="14"/><g fill="#000"><circle cx="1040" cy="101" r="9"/><circle cx="1040" cy="127" r="9"/><circle cx="1040" cy="153" r="9"/></g>`;
+ }
+ return `<figure class="barra"><svg viewBox="0 0 1170 254" role="img" aria-label="Los tres puntos están ${cel==="iphone"?"abajo":"arriba"} a la derecha">${g}</svg><figcaption>${cel==="iphone"?"Abajo":"Arriba"}, a la derecha ↗</figcaption></figure>`;
+}
 function hojaInstalar(){
  const cab=`<div style="text-align:center"><img src="${ICO()}" alt="" style="width:64px;height:64px;border-radius:15px;margin-top:4px"><h3>Guarda la app</h3></div>`;
  if(!celular)return abre(cab+`<p class="expl" style="text-align:center">¿Qué celular tienes?</p><button class="btn" data-cel="iphone">iPhone</button><div class="gap"></div><button class="btn" data-cel="android">Android</button><div class="gap"></div><button class="btn sec" data-x>Después</button>`);
  const pasos=celular==="iphone"
-  ?[`Toca los tres puntos ${PUNTOS.replace('viewBox="0 0 24 24"','viewBox="0 0 24 24" transform="rotate(90)"')}`,`${COMP} <b>Compartir</b>`,`${VER} <b>Ver más</b>`,`${MAS} <b>Agregar a inicio</b>`,`<b>Agregar</b>`]
-  :[`Toca los tres puntos ${PUNTOS}`,`${MAS} <b>Agregar a la pantalla principal</b>`,`<b>Instalar</b> o <b>Agregar</b>`];
- abre(cab+(celular==="android"&&avisoInstalar?`<button class="btn" id="instYa">Instalar ahora</button><p class="expl" style="text-align:center;margin-top:12px">O hazlo así:</p>`:"")+`<div class="card">${pasos.map((x,i)=>`<div class="paso"><i>${i+1}</i><span>${x}</span></div>`).join("")}</div><div class="gap"></div><button class="${celular==="android"&&avisoInstalar?"btn sec":"btn"}" id="instOk">Ya la guardé</button><div class="gap"></div><button class="btn sec" data-cel="">‹ Cambiar de celular</button>`);
+  ?[`Toca los <b>tres puntos</b>`,`${COMP} <b>Compartir</b>`,`${VER} <b>Ver más</b>`,`${MAS} <b>Agregar a inicio</b>`,`<b>Agregar</b>`]
+  :[`Toca los <b>tres puntos</b>`,`${MAS} <b>Agregar a la pantalla principal</b>`,`<b>Instalar</b> o <b>Agregar</b>`];
+ abre(cab+(celular==="android"&&avisoInstalar?`<button class="btn" id="instYa">Instalar ahora</button><p class="expl" style="text-align:center;margin-top:12px">O hazlo así:</p>`:"")+`<div class="card">${pasos.map((x,i)=>`<div class="paso"><i>${i+1}</i><span>${x}</span></div>${i?"":barra(celular)}`).join("")}</div><div class="gap"></div><button class="${celular==="android"&&avisoInstalar?"btn sec":"btn"}" id="instOk">Ya la guardé</button><div class="gap"></div><button class="btn sec" data-cel="">‹ Cambiar de celular</button>`);
 }
 function cabecera(){
  return `<div class="top"><div class="logo">${esc(DATOS.cliente.inicial)}</div><div><div class="n">${esc(DATOS.cliente.nombre)}${PRUEBA?" · PRUEBA":""}</div></div><img class="lema" src="${LOGO}" alt="Lema Studio"></div>`;
