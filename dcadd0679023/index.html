@@ -2,7 +2,7 @@
 <html lang="es">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-7IO0MKGL5xIqQfmJq24KWX2aZQE9lzEqyo1RcVXC+vc=' 'sha256-qMaf6F8OJR3A/AQitSgGTfl5nnbFzL7nLZ5626NigJ8='; style-src 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'self' https://*.firebaseio.com https://script.google.com https://script.googleusercontent.com; manifest-src 'self'; worker-src 'self'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-7IO0MKGL5xIqQfmJq24KWX2aZQE9lzEqyo1RcVXC+vc=' 'sha256-dPaOq45annzas1xAm0kUCkwR3XQ4wDD9tPWW1eH/MP8='; style-src 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'self' https://*.firebaseio.com https://script.google.com https://script.googleusercontent.com; manifest-src 'self'; worker-src 'self'">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Lema Studio">
@@ -101,7 +101,8 @@ h2{font-size:21px;font-weight:600;letter-spacing:-.015em;margin:22px 2px 10px}
 .inst .t{display:block;font-size:16px;font-weight:600;letter-spacing:-.01em}
 .inst .d{display:block;font-size:12.5px;color:var(--mute);margin-top:1px}
 /* guardar la app: titila para que no se pase por alto */
-.inst.guarda{background:var(--lema)!important;color:#fff;margin:4px 0 16px;padding:18px 16px;animation:titila 1.15s ease-in-out infinite}
+.inst.guarda{background:var(--lema)!important;color:#fff;margin:4px 0 16px;padding:18px 16px;animation:titila 1.15s ease-in-out 6}
+.inst.guarda.quieto{animation:none}
 .inst.guarda img{box-shadow:0 0 0 2px #fff}.inst.guarda .t{font-size:17px;font-weight:700}.inst.guarda svg{color:#fff;stroke:#fff}
 @keyframes titila{0%,100%{transform:scale(1);filter:brightness(1);box-shadow:0 0 0 0 color-mix(in srgb,var(--lema) 70%,transparent)}50%{transform:scale(1.025);filter:brightness(1.22);box-shadow:0 0 0 10px color-mix(in srgb,var(--lema) 0%,transparent)}}
 @media(prefers-reduced-motion:reduce){.inst.guarda{animation:none}}
@@ -367,7 +368,8 @@ const PUNTOS='<svg viewBox="0 0 24 24" width="20" height="20" fill="currentColor
 function instalar(){
  const sola=matchMedia("(display-mode: standalone)").matches||navigator.standalone;
  if(sola||local.instOk||window.name==="panel")return "";   /* desde el panel de José no hace falta */
- return `<button class="inst guarda" id="bInst"><img src="${ICO()}" alt=""><span class="b"><span class="t">Toca aquí para guardar la app</span></span>${I.ch}</button>`;
+ const quieto=window.__titilo?" quieto":"";setTimeout(()=>window.__titilo=1,7000);   /* titila unos segundos y se queda quieto */
+ return `<button class="inst guarda${quieto}" id="bInst"><img src="${ICO()}" alt=""><span class="b"><span class="t">Toca aquí para guardar la app</span></span>${I.ch}</button>`;
 }
 /* primero pregunta el celular; después, los pasos de ese celular */
 let celular="";
@@ -375,9 +377,9 @@ let celular="";
 function barra(cel){
  let g;
  if(cel==="iphone"){   /* copia de la barra de Safari: todo apagado menos los tres puntos */
-  g=`<rect width="1170" height="254" rx="56" fill="#f5f5f7"/><g fill="#fff"><circle cx="174" cy="127" r="72"/><rect x="270" y="55" width="630" height="144" rx="72"/></g><g fill="none" stroke="#1c1c1e" stroke-width="9" stroke-linecap="round" stroke-linejoin="round"><path d="M183 103l-26 24 26 24"/><rect x="321" y="103" width="42" height="26" rx="6"/><path d="M321 141h42M321 154h28"/><path d="M853 129a19 19 0 1 1-19-19h9M834 99l11 11-11 11"/></g><text x="592" y="140" text-anchor="middle" font-size="37" font-weight="500" fill="#000">uio-design.github.io</text><rect width="1170" height="254" rx="56" fill="#000" opacity=".55"/><circle cx="996" cy="127" r="76" fill="#fff" stroke="var(--lema)" stroke-width="14"/><g fill="#000"><circle cx="970" cy="127" r="9"/><circle cx="996" cy="127" r="9"/><circle cx="1022" cy="127" r="9"/></g>`;
+  g=`<rect width="1170" height="254" rx="56" fill="#f5f5f7"/><g fill="#fff"><circle cx="174" cy="127" r="72"/><rect x="270" y="55" width="630" height="144" rx="72"/></g><g fill="none" stroke="#1c1c1e" stroke-width="9" stroke-linecap="round" stroke-linejoin="round"><path d="M183 103l-26 24 26 24"/><rect x="321" y="103" width="42" height="26" rx="6"/><path d="M321 141h42M321 154h28"/><path d="M853 129a19 19 0 1 1-19-19h9M834 99l11 11-11 11"/></g><text x="592" y="140" text-anchor="middle" font-size="37" font-weight="500" fill="#000">lemastudio.pages.dev</text><rect width="1170" height="254" rx="56" fill="#000" opacity=".55"/><circle cx="996" cy="127" r="76" fill="#fff" stroke="var(--lema)" stroke-width="14"/><g fill="#000"><circle cx="970" cy="127" r="9"/><circle cx="996" cy="127" r="9"/><circle cx="1022" cy="127" r="9"/></g>`;
  }else{   /* Chrome en Android: los puntos van arriba y en vertical */
-  g=`<rect width="1170" height="254" rx="56" fill="#f5f5f7"/><rect x="100" y="55" width="750" height="144" rx="72" fill="#fff"/><text x="475" y="140" text-anchor="middle" font-size="37" font-weight="500" fill="#000">uio-design.github.io</text><rect width="1170" height="254" rx="56" fill="#000" opacity=".55"/><circle cx="1040" cy="127" r="76" fill="#fff" stroke="var(--lema)" stroke-width="14"/><g fill="#000"><circle cx="1040" cy="101" r="9"/><circle cx="1040" cy="127" r="9"/><circle cx="1040" cy="153" r="9"/></g>`;
+  g=`<rect width="1170" height="254" rx="56" fill="#f5f5f7"/><rect x="100" y="55" width="750" height="144" rx="72" fill="#fff"/><text x="475" y="140" text-anchor="middle" font-size="37" font-weight="500" fill="#000">lemastudio.pages.dev</text><rect width="1170" height="254" rx="56" fill="#000" opacity=".55"/><circle cx="1040" cy="127" r="76" fill="#fff" stroke="var(--lema)" stroke-width="14"/><g fill="#000"><circle cx="1040" cy="101" r="9"/><circle cx="1040" cy="127" r="9"/><circle cx="1040" cy="153" r="9"/></g>`;
  }
  return `<figure class="barra"><svg viewBox="0 0 1170 254" role="img" aria-label="Los tres puntos están ${cel==="iphone"?"abajo":"arriba"} a la derecha">${g}</svg><figcaption>${cel==="iphone"?"Abajo":"Arriba"}, a la derecha<svg viewBox="0 0 24 34" width="22" height="31" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"><path d="${cel==="iphone"?"M12 3v27M3 21l9 9 9-9":"M12 31V4M3 13l9-9 9 9"}"/></svg></figcaption></figure>`;
 }
