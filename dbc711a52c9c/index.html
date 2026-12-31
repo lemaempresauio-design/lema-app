@@ -2,8 +2,8 @@
 <html lang="es">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-30jgrOROeDWN3DIt3DLo6vVfnXQ3Xv0x8DnZNc+pViM=' 'sha256-b5LcdnU5UqnsSrfr9CInoYHLQg2hLZgyqvokBvnwQA0='; style-src 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'self' https://*.firebaseio.com https://script.google.com https://script.googleusercontent.com; manifest-src 'self'; worker-src 'self'">
-<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-30jgrOROeDWN3DIt3DLo6vVfnXQ3Xv0x8DnZNc+pViM=' 'sha256-5WtXGlL1Mwd+xrkDRNHQ//v7Zwc+Vv4+Ebey7sQBoAk='; style-src 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'self' https://*.firebaseio.com https://script.google.com https://script.googleusercontent.com; manifest-src 'self'; worker-src 'self'">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Lema">
 <meta name="theme-color" content="#ffffff">
@@ -182,6 +182,8 @@ a.btn,label.btn{display:block;text-align:center;text-decoration:none;cursor:poin
 .dias{display:flex;gap:8px;overflow-x:auto;padding:2px 0 12px}.dias button{flex:none;width:62px;background:var(--card);border-radius:16px;padding:10px 0;text-align:center}.dias span{display:block;font-size:12px;color:var(--mute);text-transform:capitalize}.dias b{display:block;font-size:22px}
 .horas{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}.horas button{background:var(--card);border-radius:14px;padding:13px 0;font-size:16px;font-weight:600;text-align:center}
 .dias button.on,.horas button.on{background:var(--lema);color:#fff}.dias button.on span{color:#fff}.inst .d{text-transform:none}
+@media(max-width:340px){.dias button{width:58px}}
+html,body{touch-action:pan-x pan-y}
 </style>
 </head>
 <body>
@@ -261,9 +263,9 @@ async function pideAgenda(cuerpo){
 function hojaAgenda(){
  let h=`<h3 data-agenda>Agendar grabación</h3>`;
  if(ag.aviso)h+=`<div class="card"><p>${esc(ag.aviso)}</p></div><div class="gap"></div>`;
- if(!ag.x)h+=ag.falla?`<div class="card"><p>No pude ver el calendario. Revisa tu internet.</p></div><div class="gap"></div><button class="btn" data-agendar>Intentar otra vez</button>`:`<div class="card"><p>Buscando horas libres…</p></div>`;
+ if(!ag.x)h+=ag.falla?`<div class="card"><p>No pude ver el calendario.</p></div><div class="gap"></div><button class="btn" data-agendar>Intentar otra vez</button><div class="gap"></div><a class="btn sec" href="${CITA}" target="_blank" rel="noopener">Agendar por Calendly</a>`:`<div class="card"><p>Buscando horas libres…</p></div>`;
  else{
-  for(const c of ag.x.mias)h+=`<div class="card"><div class="k">Tu grabación</div><p>${esc(cuando(c.inicio))}</p><button class="antes deshacer" data-cancela="${esc(c.id)}">${ag.quitar===c.id?"Toca otra vez para cancelar":"Cancelar"}</button></div><div class="gap"></div>`;
+  for(const c of ag.x.mias)h+=`<div class="card"><div class="k">Tu grabación</div><p>${esc(cuando(c.inicio))}</p><button class="antes deshacer" data-cancela="${esc(c.id)}" ${ag.enviando?"disabled":""}>${ag.quitar===c.id?(ag.enviando?"Cancelando…":"Toca otra vez para cancelar"):"Cancelar"}</button></div><div class="gap"></div>`;
   const dias=Object.keys(ag.x.libres);
   if(ag.x.mias.length>=2)h+=`<p class="expl">Puedes tener dos grabaciones reservadas.</p>`;
   else if(!dias.length)h+=`<div class="card"><p>No hay horas libres por ahora.</p></div>`;
@@ -278,10 +280,12 @@ function hojaAgenda(){
  abre(h);$("#sheet").scrollTop=y;const d=$("#sheet .dias");if(d)d.scrollLeft=x;
 }
 const sigueAbierta=()=>!$("#sheet").hidden&&!!$("#sheet [data-agenda]");
-async function abreAgenda(){ag={};hojaAgenda();try{ag.x=await pideAgenda()}catch(e){ag.falla=true}if(sigueAbierta())hojaAgenda()}
+async function abreAgenda(){if(ag.enviando)return hojaAgenda();ag={};hojaAgenda();try{ag.x=await pideAgenda();pinta()}catch(e){ag.falla=true}if(sigueAbierta())hojaAgenda()}
+const refrescaCita=()=>{if(interna()&&!PRUEBA)pideAgenda().then(()=>{if($("#sheet").hidden)pinta()}).catch(()=>{})};
 async function mueveAgenda(cuerpo){
+ if(PRUEBA){ag.aviso="Modo prueba: no se reservó nada.";ag.hora="";ag.quitar="";return hojaAgenda()}
  if(ag.enviando)return;ag.enviando=true;ag.aviso="";hojaAgenda();
- try{const x=await pideAgenda(cuerpo);ag.x=x;ag.aviso={ocupado:"Esa hora se acaba de ocupar. Elige otra.",limite:"Ya tienes dos grabaciones reservadas."}[x.error]||(cuerpo.accion==="reservar"&&!x.error?"Grabación reservada ✓":"");ag.hora="";pinta()}
+ try{const x=await pideAgenda(cuerpo);ag.x=x;ag.aviso={ocupado:"Esa hora se acaba de ocupar. Elige otra.",limite:"Ya tienes dos grabaciones reservadas.",tarde:"Falta muy poco para esa grabación: escríbenos para cambiarla."}[x.error]||(cuerpo.accion==="reservar"&&!x.error?"Grabación reservada ✓":"");ag.hora="";pinta()}
  catch(e){ag.aviso="No se pudo. Revisa tu internet y mira si quedó reservada.";try{ag.x=await pideAgenda()}catch(x){}}
  ag.enviando=false;ag.quitar="";if(sigueAbierta()){hojaAgenda();$("#sheet").scrollTop=0}
 }
@@ -311,7 +315,7 @@ function prep(){
  const cuerpo=fotos.length
   ?`<div class="prods">${fotos.map(x=>`<button class="prod${l[x.k]?" si":""}" data-marca="${x.k}" data-hoy="1" aria-pressed="${!!l[x.k]}"><span class="chk">${LISTO}</span><img src="img/${x.f}.webp" alt=""><span class="nom">${esc(x.t)}</span></button>`).join("")}</div>`
   :una.map(x=>`<button class="row marca${l[x.k]?" si":""}" data-marca="${x.k}" data-hoy="1" aria-pressed="${!!l[x.k]}"><span class="chk">${LISTO}</span><span class="b"><span class="t">${esc(x.t)}</span></span></button>`).join("");
- return `<div class="card prep"><div class="k">Antes de grabar<span id="nPrep">${n?`${n} de ${c.length}`:""}</span></div>${cuerpo}`+
+ return `<div class="card prep"><div class="k">Antes de grabar<span id="nPrep">${n?`${n} de ${c.length}`:""}</span></div>${fotos.length?`<p class="expl">El día de la grabación, ten listos los productos y márcalos cuando estén preparados.</p>`:""}${cuerpo}`+
  (todo?`<button class="btn" id="bAvisa">Confirmar</button>`:
  `<div class="abajo"><button class="enlace" id="bTodoListo">Marcar todo</button><button class="enlace" id="bListo">Ver todo</button></div>`)+`</div>`;
 }
@@ -319,7 +323,7 @@ function pintaHoy(){
  const ps=proximos(), a=porAprobar();
  let h=cabecera()+`<h1>Hoy. <span>${ahora().toLocaleDateString("es-EC",{weekday:"long",day:"numeric",month:"long"}).replace(",","")}.</span></h1>`+prep()+bannerPago()+agenda();
  const d=porConfirmar().length;
- if(d)h+=`<button class="inst" id="bDatos"><span class="ic">${I.avance}</span><span class="b"><span class="t">Tenemos preguntas para ti</span><span class="d">Sobre ${cuenta(porConfirmar())}</span></span>${I.ch}</button>`;
+ if(d)h+=`<button class="inst" id="bDatos"><span class="ic">${I.avance}</span><span class="b"><span class="t">${d===1&&sinResponder(porConfirmar()[0])===1?"Tenemos una pregunta para ti":"Tenemos preguntas para ti"}</span><span class="d">Sobre ${cuenta(porConfirmar())}</span></span>${I.ch}</button>`;
  if(a.length)h+=`<h2>Para tu aprobación. <span>${a.length}</span></h2><div class="list">${a.map(p=>fila(p,false)).join("")}</div><div class="gap"></div>`;
  if(ps.length){const x=ps[0];
   h+=`<button class="hero" data-p="${x.p.clave}"><span class="k">${falta(x.dias)}</span><span class="t">${esc(x.p.titulo)}</span><span class="m">${esc(x.p.fecha)} · ${TIPO[x.p.tipo]}</span>${x.p.fotos?fotos(x.p):`<span class="g">${marcas(val(x.p,"gancho"))}</span>`}</button>`;
@@ -440,7 +444,7 @@ const marcas=t=>esc(t).replace(/(\([^)]*\)|\[[^\]]*\])/g,"<em>$1</em>");
 const siNo=q=>/cu[aá]nt[oa]s?\b|^¿antes o después|^¿(a (los |las )?|en |de |con )?(cu[aá]|qu[eé]|c[oó]mo|por qu[eé]|d[oó]nde|nombre|horas|a d[oó]nde)/i.test(q)?[]:/^¿te parece/i.test(q)?["Está bien","Cambiarlo"]:["Sí","No"];
 const SI=["Sí","No","Sí, está bien","Está bien","Cambiarlo"];
 const sinResponder=p=>(p.confirmar||[]).filter(q=>!local.resp?.[p.clave]?.preg?.[q]).length;
-function porConfirmar(){const l=DATOS.meses.flatMap(m=>m.piezas.map(p=>({p,d:fechaDe(p,m)}))).filter(x=>x.p.confirmar&&["grabar","edicion"].includes(estadoDe(x.p))&&x.d>=ahora()&&sinResponder(x.p)).sort((a,b)=>a.d-b.d),cerca=l.filter(x=>(x.d-ahora())/864e5<=21);return (cerca.length?cerca:l.slice(0,4)).map(x=>x.p)}
+function porConfirmar(){const l=DATOS.meses.flatMap(m=>m.piezas.map(p=>({p,d:fechaDe(p,m)}))).filter(x=>x.p.confirmar&&["grabar","edicion"].includes(estadoDe(x.p))&&x.d>=ahora()&&sinResponder(x.p)).sort((a,b)=>a.d-b.d),cerca=l.filter(x=>(x.d-ahora())/864e5<=21);return cerca.map(x=>x.p)}
 function hojaDatos(){
  const l=porConfirmar();
  /* cada fila muestra la pregunta misma; el título del video va debajo, como referencia */
@@ -467,7 +471,7 @@ function hojaPieza(id){
  if(e==="publicado")h+=enlace(p.link,"Ver publicación");
  const pide=pedido(p);if(pide&&e==="aprobar")h+=`<div class="card"><div class="k">Pediste este cambio<button class="edita fija" data-cambio="${p.clave}">Editar</button></div><p>${esc(pide)}</p><button class="antes deshacer" data-nocambio="${p.clave}">Cancelar cambio</button></div>`;
  if(pregunta){const x=local.resp?.[p.clave]?.preg||{};
-  h+=`<div class="card confirma"><div class="k">${p.confirmar.length>1?"Respóndenos":"Una pregunta"}</div><p class="expl">No falta nada tuyo en el video: solo queremos decir la verdad.</p>${p.confirmar.map((q,i)=>`<div class="q"><p>${esc(q)}</p><div class="sis">${opciones(p,i).map(v=>`<button class="sib${x[q]===v?" on":""}" data-si="${i}" data-r="${v}" aria-pressed="${x[q]===v}">${v}</button>`).join("")}</div><textarea maxlength="4000" rows="2" data-q="${i}" aria-label="${esc(q)}" placeholder="${opciones(p,i).length&&q!=="¿Hay premio?"?"Si quieres, explica aquí":Object.entries(p.huecos||{}).some(([h,n])=>n===i&&/cu[aá]nt/i.test(h))?"Escribe el número en cifras, por ejemplo 4":p.confirmar[i]==="¿Hay premio?"?"¿Qué premio?":"Escribe aquí"}">${esc(x[q]&&!SI.includes(x[q])?x[q]:"")}</textarea></div>`).join("")}</div>`;
+  h+=`<div class="card confirma"><div class="k">${p.confirmar.length>1?"Respóndenos":"Una pregunta"}</div><p class="expl">Es solo para no decir nada falso en el video.</p>${p.confirmar.map((q,i)=>`<div class="q"><p>${esc(q)}</p><div class="sis">${opciones(p,i).map(v=>`<button class="sib${x[q]===v?" on":""}" data-si="${i}" data-r="${v}" aria-pressed="${x[q]===v}">${v}</button>`).join("")}</div><textarea maxlength="4000" rows="2" data-q="${i}" aria-label="${esc(q)}" placeholder="${opciones(p,i).length&&q!=="¿Hay premio?"?"Si quieres, explica aquí":Object.entries(p.huecos||{}).some(([h,n])=>n===i&&/cu[aá]nt/i.test(h))?"Escribe el número en cifras, por ejemplo 4":p.confirmar[i]==="¿Hay premio?"?"¿Qué premio?":"Escribe aquí"}">${esc(x[q]&&!SI.includes(x[q])?x[q]:"")}</textarea></div>`).join("")}</div>`;
  }
  const c=k=>campo(p,k,CAMPOS.find(x=>x[0]===k)[1]),grabar=e==="grabar";
  h+=c("gancho")+`<details${grabar&&!pregunta?" open":""}><summary><span class="v">Ver guion</span><span class="o">Ocultar guion</span></summary>${["speech","cierre","graba"].map(c).join("")}<details class="mas"><summary><span class="v">Ver más</span><span class="o">Ocultar</span></summary>${["idea","textos"].map(c).join("")}</details></details>`;
@@ -565,7 +569,7 @@ document.addEventListener("click",ev=>{
  if(t.id==="veil"||t.hasAttribute("data-x"))return cierra();
  if(t.dataset.v){vista=t.dataset.v;scrollTo(0,0);return pinta(1)}
  if(t.dataset.m){mes=+t.dataset.m;return pinta()}
- if(t.dataset.p){hojaPieza(t.dataset.p);if(t.dataset.lista)$("#sheet .x").insertAdjacentHTML("afterend",`<button class="volver" id="bDatos">‹ Volver a la lista</button>`);return}
+ if(t.dataset.p){hojaPieza(t.dataset.p);if(t.dataset.lista)$("#sheet .x").insertAdjacentHTML("afterend",`<button class="volver" id="bDatos">‹ Volver a la lista</button>`);const q=t.dataset.lista&&$("#sheet .confirma");if(q)$("#sheet").scrollTop=q.offsetTop-60;return}
  
  if(t.id==="bDatos")return hojaDatos();
  if(t.dataset.si!==undefined){const p=pieza(abierta),q=p.confirmar[+t.dataset.si],x=resp(abierta).preg,v=t.dataset.r,on=x[q]!==v;on?x[q]=v:delete x[q];guarda();t.parentNode.querySelectorAll(".sib").forEach(b=>{const s=on&&b===t;b.classList.toggle("on",s);b.setAttribute("aria-pressed",s)});t.closest(".q").querySelector("textarea").value="";if(p.huecos){$("#sheet .fijo").innerHTML=pieDe(p);const g=$('#sheet [data-c="speech"]>p');if(g)g.innerHTML=marcas(val(p,"speech"))}return}
@@ -688,6 +692,8 @@ async function conecta(){
  addEventListener("visibilitychange",()=>{if(!document.hidden)abreCanal()});
 }
 conecta();
+for(const g of ["gesturestart","gesturechange"])addEventListener(g,e=>e.preventDefault(),{passive:false});   /* Safari del iPhone ignora user-scalable */
+refrescaCita();addEventListener("visibilitychange",()=>{if(!document.hidden)refrescaCita()});
 addEventListener("visibilitychange",()=>{if(!document.hidden&&$("#sheet").hidden)pinta()});
 if("serviceWorker" in navigator&&isSecureContext)navigator.serviceWorker.register("sw.js").catch(()=>{});
 </script>
