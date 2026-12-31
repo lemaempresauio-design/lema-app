@@ -2,7 +2,7 @@
 <html lang="es">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-7IO0MKGL5xIqQfmJq24KWX2aZQE9lzEqyo1RcVXC+vc=' 'sha256-YOsDo8DUwPtNl9XZEi7UBiR0T5Z96e27uq6PsE/MlQI='; style-src 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'self' https://*.firebaseio.com https://script.google.com https://script.googleusercontent.com; manifest-src 'self'; worker-src 'self'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-7IO0MKGL5xIqQfmJq24KWX2aZQE9lzEqyo1RcVXC+vc=' 'sha256-7iFZWN1JcN7km5dVQ2bJ5yKYv03orkOSj5a5Mw38kK8='; style-src 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'self' https://*.firebaseio.com https://script.google.com https://script.googleusercontent.com; manifest-src 'self'; worker-src 'self'">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Lema Studio">
@@ -155,7 +155,8 @@ details .card+.card{margin-top:10px}.fijo:not(:has(button:not([hidden]))){displa
 #fiesta .nota{display:block;font-size:13px;margin-top:14px}.btn:disabled{opacity:.4}
 #pend{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(80px + env(safe-area-inset-bottom,0px));z-index:25;background:var(--ink);color:#fff;font-size:13px;font-weight:600;padding:8px 14px;border-radius:999px;white-space:nowrap}
 .row .t{display:block;overflow:visible}.row .tu{color:var(--blue);font-weight:600}
-.ic.foto{overflow:hidden}.ic.foto img{width:44px;height:44px;object-fit:contain}
+.ic.foto{overflow:hidden}.ic.foto img{width:44px;height:44px;object-fit:contain;border-radius:8px}.ic.foto.cub{padding:0}.ic.foto.cub img{width:100%;height:100%;object-fit:cover;border-radius:0}.prod img{border-radius:10px}
+.portada{display:block}.portada img{display:block;width:100%;aspect-ratio:4/3;object-fit:cover;border-radius:16px}.tj .portada{margin-top:auto;padding-top:14px}.hero .portada{margin-top:18px}.hero .portada img{border-radius:20px}.sheet .portada{margin:0 0 16px}
 .hero .g{display:block;overflow:visible;-webkit-line-clamp:unset}em{color:var(--mute);font-style:normal}
 .x{position:sticky;top:0;float:right;z-index:2;width:44px;height:44px;margin:-14px -10px 0 8px;border-radius:50%;background:var(--card);text-align:center;font-size:17px;box-shadow:0 1px 6px rgba(0,0,0,.12)}
 .sheet .edita:not(.fija){display:none}.sheet.editando .edita{display:inline-block}.edita,.deshacer{min-height:44px}
@@ -295,9 +296,9 @@ const cuenta=l=>l.length+" "+(l.every(p=>p.tipo==="reel")?(l.length===1?"video":
 const etiqueta=(p,e)=>e==="grabar"&&p.tipo!=="reel"?"Por hacer":ESTADOS[e][0];
 function fila(p,conEstado){
  const e=estadoDe(p),x=e==="aprobar"&&pedido(p)?"Cambio pedido":e==="aprobar"?"Por aprobar":conEstado?etiqueta(p,e):TIPO[p.tipo];
- return `<button class="row" data-p="${p.clave}"><span class="ic${p.fotos?" foto":""}">${p.fotos?`<img src="img/${p.fotos[0]}.webp" alt="" loading="lazy">`:I[p.tipo]}</span><span class="b"><span class="t">${esc(p.titulo)}</span><span class="m" style="display:block">${esc(p.fecha)} · <span class="${e==="aprobar"&&!pedido(p)?"tu":""}">${x}</span></span></span>${I.ch}</button>`;
+ return `<button class="row" data-p="${p.clave}"><span class="ic${p.fotos?" foto":p.portada?" foto cub":""}">${p.fotos||p.portada?`<img src="img/${p.fotos?p.fotos[0]:p.portada}.webp" alt="" loading="lazy">`:I[p.tipo]}</span><span class="b"><span class="t">${esc(p.titulo)}</span><span class="m" style="display:block">${esc(p.fecha)} · <span class="${e==="aprobar"&&!pedido(p)?"tu":""}">${x}</span></span></span>${I.ch}</button>`;
 }
-const fotos=p=>p.fotos?`<span class="fotos">${p.fotos.map(n=>`<img src="img/${n}.webp" alt="" loading="lazy">`).join("")}</span>`:"";
+const fotos=p=>p.fotos?`<span class="fotos">${p.fotos.map(n=>`<img src="img/${n}.webp" alt="" loading="lazy">`).join("")}</span>`:p.portada?`<span class="portada"><img src="img/${p.portada}.webp" alt="" loading="lazy"></span>`:"";
 const fechaDe=(p,m)=>new Date(+m.id.slice(0,4),+m.id.slice(5)-1,parseInt(p.fecha.replace(/^\D+/,""),10));
 function proximos(){
  const h=ahora();
@@ -305,18 +306,18 @@ function proximos(){
 }
 const falta=n=>n===0?"Sale hoy":n===1?"Sale mañana":`En ${n} días`;
 /* antes de grabar: lo de los próximos videos, se marca con un toque */
-const deVideo=p=>p.fotos?p.fotos.map(n=>({k:p.clave+"-"+n,t:(DATOS.cortos||{})[n]||(DATOS.productos||{})[n]||p.titulo,f:n})):(p.listo||[]).map((t,i)=>({k:p.clave+"-l"+i,t}));
+const deVideo=p=>p.fotos?p.fotos.map(n=>({k:p.clave+"-"+n,t:(DATOS.cortos||{})[n]||(DATOS.productos||{})[n]||p.titulo,f:n})):(p.listo||[]).map((t,i)=>({k:p.clave+"-l"+i,t,f:(p.dib||[])[i]}));
 const cosas=()=>porGrabar().flatMap(deVideo);
 const firmaPrep=c=>c.map(x=>x.k).join(",");
 function prep(){
  const c=cosas();if(!c.length)return "";
  const l=local.listo||{},n=c.filter(x=>l[x.k]).length,todo=n===c.length;
  if(todo&&local.prepOk===firmaPrep(c))return `<button class="card prep hecho" id="bListo"><span>Todo listo para grabar ✓</span>${I.ch}</button>`;
- const fotos=c.filter(x=>x.f),una=porGrabar().map(deVideo).find(v=>v.length&&!v.every(x=>l[x.k]))||[];
+ const fotos=c.every(x=>x.f)?c:[],productos=porGrabar().some(p=>p.fotos),una=porGrabar().map(deVideo).find(v=>v.length&&!v.every(x=>l[x.k]))||[];
  const cuerpo=fotos.length
   ?`<div class="prods">${fotos.map(x=>`<button class="prod${l[x.k]?" si":""}" data-marca="${x.k}" data-hoy="1" aria-pressed="${!!l[x.k]}"><span class="chk">${LISTO}</span><img src="img/${x.f}.webp" alt=""><span class="nom">${esc(x.t)}</span></button>`).join("")}</div>`
   :una.map(x=>`<button class="row marca${l[x.k]?" si":""}" data-marca="${x.k}" data-hoy="1" aria-pressed="${!!l[x.k]}"><span class="chk">${LISTO}</span><span class="b"><span class="t">${esc(x.t)}</span></span></button>`).join("");
- return `<div class="card prep"><div class="k">Antes de grabar<span id="nPrep">${n?`${n} de ${c.length}`:""}</span></div>${fotos.length?`<p class="expl">El día de la grabación, ten listos los productos y márcalos cuando estén preparados.</p>`:""}${cuerpo}`+
+ return `<div class="card prep"><div class="k">Antes de grabar<span id="nPrep">${n?`${n} de ${c.length}`:""}</span></div>${fotos.length?`<p class="expl">El día de la grabación, ${productos?"ten listos los productos y márcalos cuando estén preparados":"ten todo listo y márcalo cuando esté preparado"}.</p>`:""}${cuerpo}`+
  (todo?`<button class="btn" id="bAvisa">Confirmar</button>`:
  `<div class="abajo"><button class="enlace" id="bTodoListo">Marcar todo</button><button class="enlace" id="bListo">Ver todo</button></div>`)+`</div>`;
 }
@@ -327,7 +328,7 @@ function pintaHoy(){
  if(d)h+=`<button class="inst" id="bDatos"><span class="ic">${I.avance}</span><span class="b"><span class="t">${d===1&&sinResponder(porConfirmar()[0])===1?"Tenemos una pregunta para ti":"Tenemos preguntas para ti"}</span><span class="d">Sobre ${cuenta(porConfirmar())}</span></span>${I.ch}</button>`;
  if(a.length)h+=`<h2>Para tu aprobación. <span>${a.length}</span></h2><div class="list">${a.map(p=>fila(p,false)).join("")}</div><div class="gap"></div>`;
  if(ps.length){const x=ps[0];
-  h+=`<button class="hero" data-p="${x.p.clave}"><span class="k">${falta(x.dias)}</span><span class="t">${esc(x.p.titulo)}</span><span class="m">${esc(x.p.fecha)} · ${TIPO[x.p.tipo]}</span>${x.p.fotos?fotos(x.p):`<span class="g">${marcas(val(x.p,"gancho"))}</span>`}</button>`;
+  h+=`<button class="hero" data-p="${x.p.clave}"><span class="k">${falta(x.dias)}</span><span class="t">${esc(x.p.titulo)}</span><span class="m">${esc(x.p.fecha)} · ${TIPO[x.p.tipo]}</span>${x.p.fotos||x.p.portada?fotos(x.p):`<span class="g">${marcas(val(x.p,"gancho"))}</span>`}</button>`;
   if(ps.length>1)h+=`<h2>Después.</h2><div class="riel">${ps.slice(1,4).map(y=>tarjeta(y.p)).join("")}</div>`;
  }
  else h+=`<div class="card lock"><div class="t">Estamos preparando tu próximo mes</div></div>`;
@@ -551,7 +552,7 @@ function hojaListo(){
  const marca=(k,texto,foto)=>`<button class="row marca${l[k]?" si":""}" data-marca="${k}" aria-pressed="${!!l[k]}"><span class="chk">${LISTO}</span><span class="b"><span class="t">${esc(texto)}</span></span>${foto?`<span class="ic foto"><img src="img/${foto}.webp" alt=""></span>`:""}</button>`;
  let h=`<h3>Antes de grabar</h3><div class="m" id="cont"></div>`;
  for(const p of porGrabar()){
-  const filas=p.fotos?p.fotos.map(n=>marca(p.clave+"-"+n,(DATOS.cortos||{})[n]||nom[n]||p.titulo,n)):(p.listo||[]).map((x,i)=>marca(p.clave+"-l"+i,x));
+  const filas=p.fotos?p.fotos.map(n=>marca(p.clave+"-"+n,(DATOS.cortos||{})[n]||nom[n]||p.titulo,n)):(p.listo||[]).map((x,i)=>marca(p.clave+"-l"+i,x,(p.dib||[])[i]));
   if(filas.length)h+=`<div class="grupo">${esc(p.titulo)}</div><div class="list">${filas.join("")}</div>`;
  }
  abre(h+`<div class="fijo"><button class="btn" id="bAvisa" hidden></button></div>`);cuentaListo();
