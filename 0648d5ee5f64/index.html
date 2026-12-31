@@ -20,6 +20,8 @@ html,body{margin:0;background:var(--bg);color:var(--ink);font-family:-apple-syst
 button{font:inherit;color:inherit;border:0;background:none;cursor:pointer;padding:0;text-align:left}
 /* El documento no se mueve: solo se desliza el contenido. Así el iPhone no despega la barra de abajo al rebotar. */
 html,body{height:100%;overflow:hidden;overscroll-behavior:none}
+/* App guardada en el iPhone: iOS calcula la pantalla más corta (le resta la barra de estado) y la barra de abajo queda arriba; 100vh la devuelve a su sitio. */
+@supports (-webkit-touch-callout:none){@media (display-mode:standalone){html,body{height:100vh}}}
 .page{position:fixed;inset:0;overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;box-sizing:border-box;max-width:560px;margin:0 auto;padding:calc(14px + env(safe-area-inset-top,0px)) 18px calc(96px + env(safe-area-inset-bottom,0px))}
 .top{display:flex;align-items:center;gap:10px;margin-bottom:14px}
 .logo{width:36px;height:36px;border-radius:50%;background:var(--ink);color:#fff;display:grid;place-items:center;font-weight:700;font-size:15px;flex:none}
