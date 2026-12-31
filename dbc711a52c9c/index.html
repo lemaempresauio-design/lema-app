@@ -2,7 +2,7 @@
 <html lang="es">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-7IO0MKGL5xIqQfmJq24KWX2aZQE9lzEqyo1RcVXC+vc=' 'sha256-iwM52tRcxQ+gE8EcYmwOtPDNRjQ2HUCzBmFJVpGnk7s='; style-src 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'self' https://*.firebaseio.com https://script.google.com https://script.googleusercontent.com; manifest-src 'self'; worker-src 'self'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-7IO0MKGL5xIqQfmJq24KWX2aZQE9lzEqyo1RcVXC+vc=' 'sha256-YOsDo8DUwPtNl9XZEi7UBiR0T5Z96e27uq6PsE/MlQI='; style-src 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'self' https://*.firebaseio.com https://script.google.com https://script.googleusercontent.com; manifest-src 'self'; worker-src 'self'">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Lema Studio">
@@ -356,7 +356,7 @@ const VER='<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="c
 const PUNTOS='<svg viewBox="0 0 24 24" width="20" height="20" fill="currentColor" style="vertical-align:-4px;color:var(--blue)"><circle cx="12" cy="5" r="1.9"/><circle cx="12" cy="12" r="1.9"/><circle cx="12" cy="19" r="1.9"/></svg>';
 function instalar(){
  const sola=matchMedia("(display-mode: standalone)").matches||navigator.standalone;
- if(sola||local.instOk)return "";
+ if(sola||local.instOk||window.name==="panel")return "";   /* desde el panel de José no hace falta */
  return `<button class="inst" id="bInst"><img src="${ICO()}" alt=""><span class="b"><span class="t">Toca aquí para guardar la app</span></span>${I.ch}</button>`;
 }
 /* primero pregunta el celular; después, los pasos de ese celular */
