@@ -2,7 +2,7 @@
 <html lang="es">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-7IO0MKGL5xIqQfmJq24KWX2aZQE9lzEqyo1RcVXC+vc=' 'sha256-p0qGpI2p8s6Pl5lkySlBEBDVgGDh/8bzW6tDP95gbsw='; style-src 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'self' https://*.firebaseio.com https://script.google.com https://script.googleusercontent.com; manifest-src 'self'; worker-src 'self'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-7IO0MKGL5xIqQfmJq24KWX2aZQE9lzEqyo1RcVXC+vc=' 'sha256-2g/NfczbKu6+io/JYJl+ncpwInfsZPtoOkIo1/cgyBU='; style-src 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'self' https://*.firebaseio.com https://script.google.com https://script.googleusercontent.com; manifest-src 'self'; worker-src 'self'">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Lema Studio">
@@ -373,7 +373,7 @@ const VER='<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="c
 const PUNTOS='<svg viewBox="0 0 24 24" width="20" height="20" fill="currentColor" style="vertical-align:-4px;color:var(--blue)"><circle cx="12" cy="5" r="1.9"/><circle cx="12" cy="12" r="1.9"/><circle cx="12" cy="19" r="1.9"/></svg>';
 function instalar(){
  const sola=matchMedia("(display-mode: standalone)").matches||navigator.standalone;
- if(sola||local.instOk||window.name==="panel")return "";   /* desde el panel de José no hace falta */
+ if(sola||local.instOk||window.name==="panel"||!/iphone|ipad|ipod|android/i.test(navigator.userAgent))return "";   /* en el celular la app solo abre guardada */
  const quieto=window.__titilo?" quieto":"";setTimeout(()=>window.__titilo=1,7000);   /* titila unos segundos y se queda quieto */
  return `<button class="inst guarda${quieto}" id="bInst"><img src="${ICO()}" alt=""><span class="b"><span class="t">Toca aquí para guardar la app</span></span>${I.ch}</button>`;
 }
