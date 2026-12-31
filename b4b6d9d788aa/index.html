@@ -2,7 +2,7 @@
 <html lang="es">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-NQpAEtZHfm3S5tDIpR37agH7/LUlr3Qx24Sssp0+nno=' 'sha256-eFAqt0faknR5THabUouTBX7jUQAm1W30wNR/Gur5oig='; style-src 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'self' https://*.firebaseio.com; manifest-src 'self'; worker-src 'self'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-30jgrOROeDWN3DIt3DLo6vVfnXQ3Xv0x8DnZNc+pViM=' 'sha256-b5LcdnU5UqnsSrfr9CInoYHLQg2hLZgyqvokBvnwQA0='; style-src 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'self' https://*.firebaseio.com https://script.google.com https://script.googleusercontent.com; manifest-src 'self'; worker-src 'self'">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Lema">
@@ -179,6 +179,9 @@ button:not(:disabled):active,.ver:active{transform:scale(.97)}button{transition:
 .resumen.nums{display:flex}a.inst{text-decoration:none;color:inherit}
 a.btn,label.btn{display:block;text-align:center;text-decoration:none;cursor:pointer;box-sizing:border-box}.cap{display:block;max-width:100%;max-height:min(300px,40vh);margin:0 auto;border-radius:16px}
 .row.preg .t{white-space:normal;line-height:1.3}.expl{font-size:14px;color:var(--mute);margin:0 0 12px;line-height:1.4}
+.dias{display:flex;gap:8px;overflow-x:auto;padding:2px 0 12px}.dias button{flex:none;width:62px;background:var(--card);border-radius:16px;padding:10px 0;text-align:center}.dias span{display:block;font-size:12px;color:var(--mute);text-transform:capitalize}.dias b{display:block;font-size:22px}
+.horas{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}.horas button{background:var(--card);border-radius:14px;padding:13px 0;font-size:16px;font-weight:600;text-align:center}
+.dias button.on,.horas button.on{background:var(--lema);color:#fff}.dias button.on span{color:#fff}.inst .d{text-transform:none}
 </style>
 </head>
 <body>
@@ -241,8 +244,47 @@ const desde=()=>pagado()?enLetras(ciclo().slice(0,8)+String(DATOS.pago.desde||1)
 function limite(){return DATOS.pago.limite?new Date(ciclo()+"T00:00"):null}
 function vencido(){const g=DATOS.pago,l=limite();return (g.estado==="vencido"&&!pagado())||(!pagoOk()&&!!l&&ahora()>l)}
 const CITA="https://calendly.com/lemaempresa-uio/grabaciones-lema-redes-sociales";
-const cita=(clase,texto)=>`<a class="${clase}" href="${CITA}" target="_blank" rel="noopener">${texto}</a>`;
-const agenda=()=>cita("inst",`<span class="ic">${I.plan}</span><span class="b"><span class="t">Agendar grabación</span><span class="d">Elige día y hora</span></span>${I.ch}`);
+/* Con el puente instalado se reserva aquí mismo; sin él, se abre Calendly */
+const interna=()=>!!window.__AGENDA&&!!window.__K;
+const cita=(clase,texto)=>interna()?`<button class="${clase}" data-agendar>${texto}</button>`:`<a class="${clase}" href="${CITA}" target="_blank" rel="noopener">${texto}</a>`;
+const agenda=()=>{const x=local.cita&&local.cita>ahoraTexto()?local.cita:"";return cita("inst",`<span class="ic">${I.plan}</span><span class="b"><span class="t">${x?"Tu grabación":"Agendar grabación"}</span><span class="d">${x?cuando(x):"Elige día y hora"}</span></span>${I.ch}`)};
+const ahoraTexto=()=>new Date().toLocaleString("sv-SE",{timeZone:"America/Guayaquil"}).slice(0,16).replace(" ","T");
+const dia=(f,o)=>new Date(f.slice(0,10)+"T12:00").toLocaleDateString("es-EC",o).replace(/[.,]/g,"");
+const cuando=f=>`${dia(f,{weekday:"long",day:"numeric",month:"long"})} · ${f.slice(11)}`;
+let ag={};   /* lo que se ve en la hoja de agenda */
+async function pideAgenda(cuerpo){
+ const k=await hex(window.__K+"agenda");
+ const r=await fetch(cuerpo?window.__AGENDA:`${window.__AGENDA}?k=${k}`,cuerpo?{method:"POST",body:JSON.stringify({...cuerpo,k})}:undefined);
+ const x=await r.json(); if(!x.libres)throw new Error(x.error||"sin respuesta");
+ local.cita=x.mias[0]?.inicio||"";anota();return x;
+}
+function hojaAgenda(){
+ let h=`<h3 data-agenda>Agendar grabación</h3>`;
+ if(ag.aviso)h+=`<div class="card"><p>${esc(ag.aviso)}</p></div><div class="gap"></div>`;
+ if(!ag.x)h+=ag.falla?`<div class="card"><p>No pude ver el calendario. Revisa tu internet.</p></div><div class="gap"></div><button class="btn" data-agendar>Intentar otra vez</button>`:`<div class="card"><p>Buscando horas libres…</p></div>`;
+ else{
+  for(const c of ag.x.mias)h+=`<div class="card"><div class="k">Tu grabación</div><p>${esc(cuando(c.inicio))}</p><button class="antes deshacer" data-cancela="${esc(c.id)}">${ag.quitar===c.id?"Toca otra vez para cancelar":"Cancelar"}</button></div><div class="gap"></div>`;
+  const dias=Object.keys(ag.x.libres);
+  if(ag.x.mias.length>=2)h+=`<p class="expl">Puedes tener dos grabaciones reservadas.</p>`;
+  else if(!dias.length)h+=`<div class="card"><p>No hay horas libres por ahora.</p></div>`;
+  else{
+   if(!ag.x.libres[ag.dia])ag.dia=dias[0];
+   h+=`<div class="dias">${dias.map(d=>`<button class="${d===ag.dia?"on":""}" data-dia="${d}" aria-pressed="${d===ag.dia}"><span>${dia(d,{weekday:"short"})}</span><b>${+d.slice(8)}</b><span>${dia(d,{month:"short"})}</span></button>`).join("")}</div>`+
+    `<div class="horas">${ag.x.libres[ag.dia].map(t=>`<button class="${t===ag.hora?"on":""}" data-hora="${t}" aria-pressed="${t===ag.hora}">${t}</button>`).join("")}</div>`+
+    (ag.hora&&ag.x.libres[ag.dia].includes(ag.hora)?`<div class="fijo"><button class="btn" data-reserva ${ag.enviando?"disabled":""}>${ag.enviando?"Reservando…":`Reservar ${esc(dia(ag.dia,{weekday:"short",day:"numeric"}))} · ${ag.hora}`}</button></div>`:"");
+  }
+ }
+ const y=$("#sheet").scrollTop,x=$("#sheet .dias")?.scrollLeft||0;
+ abre(h);$("#sheet").scrollTop=y;const d=$("#sheet .dias");if(d)d.scrollLeft=x;
+}
+const sigueAbierta=()=>!$("#sheet").hidden&&!!$("#sheet [data-agenda]");
+async function abreAgenda(){ag={};hojaAgenda();try{ag.x=await pideAgenda()}catch(e){ag.falla=true}if(sigueAbierta())hojaAgenda()}
+async function mueveAgenda(cuerpo){
+ if(ag.enviando)return;ag.enviando=true;ag.aviso="";hojaAgenda();
+ try{const x=await pideAgenda(cuerpo);ag.x=x;ag.aviso={ocupado:"Esa hora se acaba de ocupar. Elige otra.",limite:"Ya tienes dos grabaciones reservadas."}[x.error]||(cuerpo.accion==="reservar"&&!x.error?"Grabación reservada ✓":"");ag.hora="";pinta()}
+ catch(e){ag.aviso="No se pudo. Revisa tu internet y mira si quedó reservada.";try{ag.x=await pideAgenda()}catch(x){}}
+ ag.enviando=false;ag.quitar="";if(sigueAbierta()){hojaAgenda();$("#sheet").scrollTop=0}
+}
 
 const cuenta=l=>l.length+" "+(l.every(p=>p.tipo==="reel")?(l.length===1?"video":"videos"):(l.length===1?"publicación":"publicaciones"));
 const etiqueta=(p,e)=>e==="grabar"&&p.tipo!=="reel"?"Por hacer":ESTADOS[e][0];
@@ -547,6 +589,11 @@ document.addEventListener("click",ev=>{
  if(t.id==="bInst"){if(avisoInstalar){avisoInstalar.prompt();avisoInstalar=null;return}return hojaInstalar()}
  if(t.id==="bPago"){otra=false;captura="";return hojaPago()}
  if(t.dataset.copia)return copia(t.dataset.copia).then(()=>{t.innerHTML=LISTO;setTimeout(()=>t.innerHTML=COPIA,1600)}).catch(()=>{});
+ if(t.hasAttribute("data-agendar"))return abreAgenda();
+ if(t.dataset.dia){ag.dia=t.dataset.dia;ag.hora="";ag.aviso="";return hojaAgenda()}
+ if(t.dataset.hora){ag.hora=t.dataset.hora;return hojaAgenda()}
+ if(t.hasAttribute("data-reserva"))return mueveAgenda({accion:"reservar",inicio:ag.dia+"T"+ag.hora});
+ if(t.dataset.cancela){if(ag.quitar!==t.dataset.cancela){ag.quitar=t.dataset.cancela;return hojaAgenda()}return mueveAgenda({accion:"cancelar",id:ag.quitar})}
  if(t.id==="bPagado")return enviaPago();
  if(t.id==="bElige")return $("#fCap").click();
  if(t.id==="bCambio"){const x=$("#txt").value.trim();if(!x)return;const p=pieza(t.dataset.id);resp(p.clave).pide={x,r:p.ronda||0};guarda();cierra();pinta();return celebra(p,"Cambio pedido","Lema lo revisa")}
@@ -661,7 +708,7 @@ if("serviceWorker" in navigator&&isSecureContext)navigator.serviceWorker.registe
  if(!k)return nota("Abre el enlace que te envió Lema, o pégalo aquí.",true);
  try{localStorage.setItem(G,k)}catch(e){}
  if(location.hash.slice(1)!==k)history.replaceState(history.state,"","#"+k);
- window.__K=k;window.__DB="https://lema-app-cf669-default-rtdb.firebaseio.com";
+ window.__AGENDA="";window.__K=k;window.__DB="https://lema-app-cf669-default-rtdb.firebaseio.com";
  const s=document.createElement("script");s.textContent=document.getElementById("codigo").textContent.replace("/*DATOS*/null/*FIN*/","window.__D");document.body.appendChild(s);
  addEventListener("visibilitychange",async()=>{if(document.hidden||!document.getElementById("sheet").hidden)return;try{const n=await pide();if(n.length!==b.length||n.some((v,i)=>v!==b[i]))location.reload()}catch(e){}});
 })();
