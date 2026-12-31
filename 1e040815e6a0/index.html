@@ -184,7 +184,8 @@ const K="lema-"+DATOS.cliente.nombre;
 /* los números se repiten entre meses: cada video se identifica por mes y número */
 DATOS.meses.forEach(m=>m.piezas.forEach(p=>p.clave=m.id+"-"+p.id));
 let local={};try{local=JSON.parse(localStorage.getItem(K)||"{}")}catch(e){}
-const guarda=()=>{try{localStorage.setItem(K,JSON.stringify(local))}catch(e){}};
+const anota=()=>{try{localStorage.setItem(K,JSON.stringify(local))}catch(e){}};
+const guarda=()=>{anota();programaSubida()};
 const MESES="enero febrero marzo abril mayo junio julio agosto septiembre octubre noviembre diciembre".split(" ");
 const ahora=()=>{const q=new URLSearchParams(location.search).get("hoy"),d=q?new Date(q+"T00:00"):new Date();d.setHours(0,0,0,0);return d};
 /* el mes que corre; antes de empezar, el primero; después del último, el último */
@@ -227,8 +228,8 @@ function prep(){
   ?`<div class="prods">${fotos.map(x=>`<button class="prod${l[x.k]?" si":""}" data-marca="${x.k}" data-hoy="1" aria-pressed="${!!l[x.k]}"><span class="chk">${LISTO}</span><img src="img/${x.f}.webp" alt=""><span class="nom">${esc(x.t)}</span></button>`).join("")}</div>`
   :una.map(x=>`<button class="row marca${l[x.k]?" si":""}" data-marca="${x.k}" data-hoy="1" aria-pressed="${!!l[x.k]}"><span class="chk">${LISTO}</span><span class="b"><span class="t">${esc(x.t)}</span></span></button>`).join("");
  return `<div class="card prep"><div class="k">Antes de grabar<span id="nPrep">${n?`${n} de ${c.length}`:""}</span></div>${cuerpo}`+
- (todo?`<button class="btn" id="bAvisa">Confirmar a Lema</button>`:
- `<div class="abajo"><button class="enlace" id="bTodoListo">Marcar todo</button>${c.length>(fotos.length||una.length)?`<button class="enlace" id="bListo">Ver lo demás</button>`:""}<button class="enlace" id="bAvisa"${n?"":" hidden"}>Avisar lo que hay</button></div>`)+`</div>`;
+ (todo?`<button class="btn" id="bAvisa">Confirmar</button>`:
+ `<div class="abajo"><button class="enlace" id="bTodoListo">Marcar todo</button>${c.length>(fotos.length||una.length)?`<button class="enlace" id="bListo">Ver lo demás</button>`:""}</div>`)+`</div>`;
 }
 function pintaHoy(){
  const ps=proximos(), a=porAprobar();
@@ -325,7 +326,7 @@ $("#sheet").addEventListener("touchstart",e=>{y0=$("#sheet").scrollTop<=0&&e.tar
 $("#sheet").addEventListener("touchmove",e=>{if(y0===null)return;dy=Math.max(0,e.touches[0].clientY-y0);const s=$("#sheet");s.style.transition="none";s.style.transform=dy?`translateY(${dy}px)`:""},{passive:true});
 $("#sheet").addEventListener("touchend",()=>{const s=$("#sheet");s.style.transition=s.style.transform="";if(y0!==null&&dy>90)cierra();y0=null});
 addEventListener("keydown",e=>{if(e.key==="Escape"){if(tele)return cierraTele();cierra()}});
-/* lo que el cliente confirma o cambia: se guarda en su celular y llega a Lema por WhatsApp */
+/* lo que el cliente confirma o cambia: queda guardado y Lema lo lee de la base */
 const resp=id=>((local.resp=local.resp||{})[id]=local.resp[id]||{campos:{},preg:{}});
 const val=(p,k)=>{const c=local.resp?.[p.clave]?.campos[k];return c&&c.de===p[k]?c.a:p[k]};
 const siNo=q=>/^¿(tienes|todavía|hacen|escucha|de verdad)/i.test(q)?["Sí","No"]:/^¿(son |es |está|sigue|siguen|te parece|el juego|el recorrido|los pedidos|los extras)/i.test(q)?["Sí, está bien"]:[];
@@ -344,7 +345,7 @@ const porMandar=()=>porConfirmar().filter(p=>lineas(p).length&&!enviadoYa(p));
 function hojaDatos(){
  const l=porConfirmar(),m=porMandar().length;
  const estado=p=>{const f=p.confirmar.filter(q=>!local.resp?.[p.clave]?.preg[q]).length;return f?`Falta${f===1?"":"n"} ${f}`:"Listo ✓"};
- abre(`<h3>Confirma tus datos</h3><div class="list">${l.map(p=>`<button class="row" data-p="${p.clave}" data-lista="1"><span class="b"><span class="t">${esc(p.titulo)}</span><span class="m" style="display:block">${esc(p.fecha)}</span></span><span class="est">${estado(p)}</span>${I.ch}</button>`).join("")}</div>${l.length?"":`<div class="card"><p>Todo confirmado.</p></div>`}<div class="fijo">${m?`<button class="btn" id="bTodos">Enviar todo por WhatsApp (${m})</button>`:""}</div>`);
+ abre(`<h3>Confirma tus datos</h3><div class="list">${l.map(p=>`<button class="row" data-p="${p.clave}" data-lista="1"><span class="b"><span class="t">${esc(p.titulo)}</span><span class="m" style="display:block">${esc(p.fecha)}</span></span><span class="est">${estado(p)}</span>${I.ch}</button>`).join("")}</div>${l.length?"":`<div class="card"><p>Todo confirmado.</p></div>`}<div class="fijo">${m?`<button class="btn" id="bTodos">Guardar todo (${m})</button>`:""}</div>`);
 }
 const CAMPOS=[["gancho","Gancho"],["idea","La idea"],["speech","Guion"],["cierre","Cierre"],["textos","Texto en pantalla"],["graba","Tomas"]];
 const campo=(p,k,n)=>{if(!p[k])return "";const c=local.resp?.[p.clave]?.campos[k],mio=c&&c.de===p[k]&&c.a!==c.de,viejo=c&&c.de!==p[k]&&c.a!==p[k];
@@ -352,22 +353,22 @@ const campo=(p,k,n)=>{if(!p[k])return "";const c=local.resp?.[p.clave]?.campos[k
 let abierta=null;
 function botonEnvia(){
  const b=$("#bEnvia");if(!b)return;const p=pieza(abierta),n=lineas(p).length;
- b.hidden=!n;b.textContent=enviadoYa(p)?"Volver a enviar":"Enviar por WhatsApp";
- $("#nEnvia").hidden=!(n&&enviadoYa(p));
+ b.hidden=!n;b.textContent=enviadoYa(p)?"Guardado ✓":"Guardar";
 }
 function hojaPieza(id){
  const p=pieza(id);
  if(!p)return;abierta=id;const e=estadoDe(p),n={grabar:1,edicion:2,aprobar:3,programado:3,publicado:4}[e];
  let h=fotos(p)+`<div class="m" style="margin:0">${esc(p.fecha)} · ${TIPO[p.tipo]}</div><h3>${esc(p.titulo)}</h3>`;
  h+=`<div class="pasos">${PASOS.map((x,i)=>`<div class="${i<=n?"h":""}"><i></i></div>`).join("")}</div><div class="paso-de">${e==="programado"?"Aprobado · programado":`Paso ${n+1} de 5 · ${PASOS[n]}`}</div>`;
+ const pide=local.resp?.[p.clave]?.pide;if(pide&&e==="aprobar")h+=`<div class="card"><div class="k">Pediste este cambio</div><p>${esc(pide)}</p></div>`;
  if(p.confirmar&&["grabar","edicion"].includes(e)){const x=local.resp?.[p.clave]?.preg||{};
   h+=`<div class="card confirma"><div class="k">Confirma estos datos</div>${p.confirmar.map((q,i)=>`<div class="q"><p>${esc(q)}</p><div class="sis">${siNo(q).map(v=>`<button class="si${x[q]===v?" on":""}" data-si="${i}" data-r="${v}" aria-pressed="${x[q]===v}">${v}</button>`).join("")}</div><textarea rows="2" data-q="${i}" placeholder="${siNo(q).length?"Si quieres, explica aquí":"Escribe aquí"}">${esc(x[q]&&!SI.includes(x[q])?x[q]:"")}</textarea></div>`).join("")}</div>`;
  }
  const otros=CAMPOS.slice(1).map(c=>campo(p,...c)).join("");
  h+=campo(p,"gancho","Gancho")+(e==="publicado"?"":"")+`<details${p.confirmar&&["grabar","edicion"].includes(e)?" open":""}><summary>Ver guion</summary>${otros}</details>`;
  if(p.speech&&e==="grabar")h+=`<div class="gap"></div><button class="btn" data-tele="${p.clave}">Modo grabación</button>`;
- if(e==="programado"&&p.estado==="aprobar")h+=`<div class="gap"></div><div class="card"><p>Aprobado. Si no tocaste Enviar en WhatsApp, vuelve a enviar.</p></div><div class="gap"></div><button class="btn sec" data-ok="${p.clave}">Volver a enviar</button>`;
- h+=`<div class="fijo"><div class="antes" id="nEnvia" hidden>Si no tocaste Enviar en WhatsApp, vuelve a enviar.</div><button class="btn" id="bEnvia" hidden></button>${e==="aprobar"?`<button class="btn" data-ok="${p.clave}">Aprobar</button><button class="btn sec" data-cambio="${p.clave}">Pedir un cambio</button>`:""}</div>`;
+ if(e==="programado"&&p.estado==="aprobar")h+=`<div class="gap"></div><div class="card"><p>Aprobado ✓</p></div>`;
+ h+=`<div class="fijo"><button class="btn" id="bEnvia" hidden></button>${e==="aprobar"?`<button class="btn" data-ok="${p.clave}">Aprobar</button><button class="btn sec" data-cambio="${p.clave}">Pedir un cambio</button>`:""}</div>`;
  abre(h);
  if(e==="publicado")$("#sheet").querySelectorAll(".edita").forEach(x=>x.remove());
  botonEnvia();
@@ -405,7 +406,7 @@ function hojaListo(){
  }
  abre(h+`<div class="fijo"><button class="btn" id="bAvisa" hidden></button></div>`);cuentaListo();
 }
-function cuentaListo(){const t=[...document.querySelectorAll("[data-marca]")],n=t.filter(x=>x.classList.contains("si")).length;$("#cont").textContent=!t.length?"No tienes que preparar nada.":n===t.length?"Todo listo ✓":`${n} de ${t.length} listos`;const b=$("#sheet #bAvisa");if(b){b.hidden=!n;b.textContent=n===t.length?"Confirmar a Lema":"Avisar lo que hay"}}
+function cuentaListo(){const t=[...document.querySelectorAll("[data-marca]")],n=t.filter(x=>x.classList.contains("si")).length;$("#cont").textContent=!t.length?"No tienes que preparar nada.":n===t.length?"Todo listo ✓":`${n} de ${t.length} listos`;const b=$("#sheet #bAvisa");if(b){b.hidden=n!==t.length||!t.length;b.textContent="Confirmar"}}
 /* teleprompter: toca el texto para pausar o seguir */
 let tele=null;
 function abreTele(id){
@@ -429,7 +430,7 @@ function pausaTele(sigue){tele.on=sigue;tele.t=0;tele.y=tele.d.querySelector(".t
 const cierraTele=()=>{if(tele){tele.on=false;tele.luz?.release();tele.d.remove();tele=null}};
 function celebra(p){
  const d=document.createElement("div");d.id="fiesta";d.setAttribute("role","status");
- d.innerHTML=`<div><svg viewBox="0 0 80 80"><circle cx="40" cy="40" r="36"/><path d="M24 41l11 11 21-23"/></svg><b>¡Aprobado!</b><span>Sale ${esc(p.fecha)}</span><span class="nota">Si WhatsApp se abrió, toca Enviar.<br>Toca aquí para seguir.</span></div>`;
+ d.innerHTML=`<div><svg viewBox="0 0 80 80"><circle cx="40" cy="40" r="36"/><path d="M24 41l11 11 21-23"/></svg><b>¡Aprobado!</b><span>Sale ${esc(p.fecha)}</span><span class="nota">Toca para seguir.</span></div>`;
  document.body.appendChild(d);d.onclick=()=>d.remove();
 }
 document.addEventListener("click",ev=>{
@@ -443,30 +444,108 @@ document.addEventListener("click",ev=>{
  if(t.dataset.v){vista=t.dataset.v;scrollTo(0,0);return pinta(1)}
  if(t.dataset.m){mes=+t.dataset.m;return pinta()}
  if(t.dataset.p){hojaPieza(t.dataset.p);if(t.dataset.lista)$("#sheet .grab").insertAdjacentHTML("afterend",`<button class="volver" id="bDatos">‹ Volver a la lista</button>`);return}
- if(t.id==="bTodos"){const l=porMandar();avisa(`${DATOS.cliente.nombre}\n\n`+l.map(p=>[firma(p.clave),...lineas(p)].join("\n\n")).join("\n\n———\n\n"));l.forEach(marcaEnviado);pinta();return hojaDatos()}
+ if(t.id==="bTodos"){porMandar().forEach(marcaEnviado);pinta();return hojaDatos()}
  if(t.id==="bDatos")return hojaDatos();
  if(t.dataset.si!==undefined){const p=pieza(abierta),q=p.confirmar[+t.dataset.si],x=resp(abierta).preg,v=t.dataset.r,on=x[q]!==v;on?x[q]=v:delete x[q];guarda();t.parentNode.querySelectorAll(".si").forEach(b=>{const s=on&&b===t;b.classList.toggle("on",s);b.setAttribute("aria-pressed",s)});t.closest(".q").querySelector("textarea").value="";return botonEnvia()}
  if(t.dataset.edita){const p=pieza(abierta),k=t.dataset.edita,c=t.closest("[data-c]");
   if(t.textContent==="Listo"){c.outerHTML=campo(p,k,CAMPOS.find(x=>x[0]===k)[1]);return}
   c.querySelector("p").outerHTML=`<textarea data-txt="${k}" rows="${Math.min(12,Math.ceil(val(p,k).length/32)+1)}">${esc(val(p,k))}</textarea>`;t.textContent="Listo";c.querySelector(".antes")?.remove();const a=c.querySelector("textarea");crece(a);a.focus();return}
  if(t.dataset.deshacer){const p=pieza(abierta),k=t.dataset.deshacer;if(!confirm("¿Borrar tu cambio?"))return;delete resp(abierta).campos[k];guarda();t.closest("[data-c]").outerHTML=campo(p,k,CAMPOS.find(x=>x[0]===k)[1]);return botonEnvia()}
- if(t.id==="bEnvia"){const p=pieza(abierta);avisa(`${firma(abierta)}\n\n${lineas(p).join("\n\n")}`);marcaEnviado(p);botonEnvia();return pinta()}
+ if(t.id==="bEnvia"){marcaEnviado(pieza(abierta));botonEnvia();return pinta()}
  if(t.id==="bTodo"){verTodo=true;return pinta()}
  if(t.id==="bListo")return hojaListo();
  if(t.id==="bTodoListo"){const l=local.listo=local.listo||{};cosas().forEach(x=>l[x.k]=true);guarda();return pinta()}
- if(t.id==="bAvisa"){const l=local.listo||{},c=cosas(),f=c.filter(x=>!l[x.k]);avisa(`${DATOS.cliente.nombre} · Antes de grabar\n${f.length?`Listos: ${c.length-f.length} de ${c.length}\nPor preparar:\n${f.map(x=>"• "+x.t).join("\n")}`:"✅ Todo listo"}`);if(!f.length){local.prepOk=firmaPrep(c);guarda();if(!$("#sheet").hidden)cierra();pinta()}return}
+ if(t.id==="bAvisa"){local.prepOk=firmaPrep(cosas());guarda();if(!$("#sheet").hidden)cierra();return pinta()}
  if(t.dataset.tele)return abreTele(t.dataset.tele);
- if(t.dataset.marca){const k=t.dataset.marca;(local.listo=local.listo||{})[k]=!local.listo[k];guarda();if(t.dataset.hoy){const on=!!local.listo[k],c=cosas(),n=c.filter(x=>local.listo[x.k]).length;t.classList.toggle("si",on);t.setAttribute("aria-pressed",on);if(n===c.length||document.querySelector("#app .prep>#bAvisa")||(!c[0].f&&t.parentNode.querySelectorAll(".marca:not(.si)").length===0))return pinta();$("#nPrep").textContent=n?`${n} de ${c.length}`:"";$("#app .prep #bAvisa").hidden=!n;return}t.classList.toggle("si",local.listo[k]);cuentaListo();pinta();return t.setAttribute("aria-pressed",local.listo[k])}
+ if(t.dataset.marca){const k=t.dataset.marca;(local.listo=local.listo||{})[k]=!local.listo[k];guarda();if(t.dataset.hoy){const on=!!local.listo[k],c=cosas(),n=c.filter(x=>local.listo[x.k]).length;t.classList.toggle("si",on);t.setAttribute("aria-pressed",on);if(n===c.length||document.querySelector("#app .prep>#bAvisa")||(!c[0].f&&t.parentNode.querySelectorAll(".marca:not(.si)").length===0))return pinta();$("#nPrep").textContent=n?`${n} de ${c.length}`:"";return}t.classList.toggle("si",local.listo[k]);cuentaListo();pinta();return t.setAttribute("aria-pressed",local.listo[k])}
  if(t.id==="instOk"){local.instOk=1;guarda();cierra();return pinta()}
  if(t.id==="bInst"){if(avisoInstalar){avisoInstalar.prompt();avisoInstalar=null;return}return hojaInstalar()}
  if(t.id==="bPago")return hojaPago();
  if(t.dataset.copia)return copia(t.dataset.copia).then(()=>{t.innerHTML=LISTO;setTimeout(()=>t.innerHTML=COPIA,1600)}).catch(()=>{});
  if(t.id==="bComp"){avisa(`Hola, soy ${DATOS.cliente.nombre}. Te envío el comprobante del pago.`);local.comprobante=DATOS.pago.vence;guarda();pinta();return hojaPago()}
- if(t.id==="bCambio"){const x=$("#txt").value.trim();if(!x)return $("#txt").focus();const p=pieza(t.dataset.id);avisa([`${firma(t.dataset.id)}\nQuiero un cambio: ${x}`,...lineas(p)].join("\n\n"));marcaEnviado(p);return cierra()}
- if(t.dataset.ok){avisa([`${firma(t.dataset.ok)}\n✅ Aprobado`,...lineas(pieza(t.dataset.ok))].join("\n\n"));marcaEnviado(pieza(t.dataset.ok));(local.est=local.est||{})[t.dataset.ok]={de:pieza(t.dataset.ok).estado,a:"programado"};guarda();cierra();pinta();return celebra(pieza(t.dataset.ok))}
- if(t.dataset.cambio){abre(`<h3>Pedir un cambio</h3><textarea id="txt" rows="5" style="width:100%;font:inherit;font-size:16px;border:0;background:var(--card);border-radius:14px;padding:12px;resize:none;outline:0" placeholder="¿Qué cambiamos?"></textarea><div class="gap"></div><button class="btn" id="bCambio" data-id="${t.dataset.cambio}">Enviar por WhatsApp</button>`)}
+ if(t.id==="bCambio"){const x=$("#txt").value.trim();if(!x)return $("#txt").focus();const p=pieza(t.dataset.id);resp(p.clave).pide=x;marcaEnviado(p);guarda();cierra();return pinta()}
+ if(t.dataset.ok){const p=pieza(t.dataset.ok);marcaEnviado(p);(local.est=local.est||{})[p.clave]={de:p.estado,a:"programado"};guarda();cierra();pinta();return celebra(p)}
+ if(t.dataset.cambio){abre(`<h3>Pedir un cambio</h3><textarea id="txt" rows="5" style="width:100%;font:inherit;font-size:16px;border:0;background:var(--card);border-radius:14px;padding:12px;resize:none;outline:0" placeholder="¿Qué cambiamos?"></textarea><div class="gap"></div><button class="btn" id="bCambio" data-id="${t.dataset.cambio}">Guardar</button>`)}
 });
 pinta(1);
+/* TIEMPO REAL: lo que alguien marca, responde o aprueba se ve en los demás celulares.
+   Cada dato viaja cifrado con la llave del enlace; sin ella la base no se entiende. */
+var listaNube=false,llaveNube,urlNube,fuente,espera,subiendo=false,repintar;
+function programaSubida(){clearTimeout(espera);espera=setTimeout(sube,500)}
+function plano(){
+ const o={};
+ for(const k in local.listo||{})o["listo|"+k]=!!local.listo[k];
+ for(const k in local.est||{})o["est|"+k]=local.est[k];
+ for(const c in local.resp||{}){const x=local.resp[c];
+  for(const q in x.preg)o["preg|"+c+"|"+q]=x.preg[q];
+  for(const f in x.campos)o["campo|"+c+"|"+f]=x.campos[f];
+  if(x.pide)o["pide|"+c]=x.pide;
+  if(x.env)o["env|"+c]={env:x.env,hechas:x.hechas||[]};
+ }
+ for(const k of ["prepOk","comprobante"])if(local[k])o[k]=local[k];
+ return o;
+}
+function pon(ruta,v){
+ const [t,c,...resto]=ruta.split("|"),r=resto.join("|"),nada=v===null;
+ if(t==="listo"||t==="est"){const m=local[t]=local[t]||{};nada?delete m[c]:m[c]=v}
+ else if(t==="preg"||t==="campo"){const m=resp(c)[t==="preg"?"preg":"campos"];nada?delete m[r]:m[r]=v}
+ else if(t==="pide"){const x=resp(c);nada?delete x.pide:x.pide=v}
+ else if(t==="env"){const x=resp(c);if(nada){delete x.env;delete x.hechas}else{x.env=v.env;x.hechas=v.hechas}}
+ else if(t==="prepOk"||t==="comprobante"){nada?delete local[t]:local[t]=v}
+}
+const hex=async x=>[...new Uint8Array(await crypto.subtle.digest("SHA-256",new TextEncoder().encode(x)))].map(n=>n.toString(16).padStart(2,"0")).join("").slice(0,32);
+async function cifra(o){const iv=crypto.getRandomValues(new Uint8Array(16)),c=new Uint8Array(await crypto.subtle.encrypt({name:"AES-CBC",iv},llaveNube,new TextEncoder().encode(JSON.stringify(o))));return btoa(String.fromCharCode(...iv,...c))}
+async function descifra(t){const b=Uint8Array.from(atob(t),c=>c.charCodeAt(0));return JSON.parse(new TextDecoder().decode(await crypto.subtle.decrypt({name:"AES-CBC",iv:b.slice(0,16)},llaveNube,b.slice(16))))}
+async function sube(){
+ if(!listaNube||subiendo)return;subiendo=true;
+ try{
+  const ya=local.nube=local.nube||{},o=plano();
+  for(const ruta of new Set([...Object.keys(o),...Object.keys(ya)])){
+   const v=ruta in o?o[ruta]:null,t=JSON.stringify(v);
+   if(t===(ya[ruta]??"null"))continue;
+   const r=await fetch(`${urlNube}/${await hex(window.__K+ruta)}.json`,{method:"PUT",body:JSON.stringify(await cifra({p:ruta,v}))});
+   if(!r.ok)break;ya[ruta]=t;anota();
+  }
+ }catch(e){}
+ subiendo=false;
+}
+async function recibe(textos){
+ let cambio=false;const ya=local.nube=local.nube||{};
+ for(const t of textos){if(!t)continue;try{
+  const {p:ruta,v}=await descifra(t),o=plano(),mio=JSON.stringify(ruta in o?o[ruta]:null),llega=JSON.stringify(v);
+  if(mio!==(ya[ruta]??"null")&&ya[ruta]!==undefined)continue; /* lo mío aún sin subir gana */
+  ya[ruta]=llega;if(mio!==llega){pon(ruta,v);cambio=true}
+ }catch(e){}}
+ anota();if(cambio){clearTimeout(repintar);repintar=setTimeout(refresca,150)}
+}
+/* redibuja sin sacar al cliente de donde está; si está escribiendo, espera */
+function refresca(){
+ const s=$("#sheet");
+ if(!s.hidden&&s.contains(document.activeElement)&&document.activeElement.tagName==="TEXTAREA")return void(repintar=setTimeout(refresca,1500));
+ const y=scrollY;pinta();scrollTo(0,y);
+ if(s.hidden)return;const top=s.scrollTop;
+ if($("#cont")){const l=local.listo||{};s.querySelectorAll("[data-marca]").forEach(b=>{b.classList.toggle("si",!!l[b.dataset.marca]);b.setAttribute("aria-pressed",!!l[b.dataset.marca])});cuentaListo()}
+ else if(s.querySelector("[data-c]")){const v=!!s.querySelector(".volver");hojaPieza(abierta);if(v)s.querySelector(".grab").insertAdjacentHTML("afterend",`<button class="volver" id="bDatos">‹ Volver a la lista</button>`)}
+ else if(s.querySelector("#bTodos,[data-lista]"))hojaDatos();
+ s.scrollTop=top;
+}
+async function conecta(){
+ if(!window.__K||!window.__DB)return;
+ const raw=Uint8Array.from(atob(window.__K.replace(/-/g,"+").replace(/_/g,"/")),c=>c.charCodeAt(0));
+ llaveNube=await crypto.subtle.importKey("raw",raw,"AES-CBC",false,["encrypt","decrypt"]);
+ urlNube=`${window.__DB}/e/${await hex(window.__K+"sala")}`;
+ const abreCanal=()=>{
+  fuente?.close();fuente=new EventSource(urlNube+".json");
+  const llega=async e=>{const m=JSON.parse(e.data);if(!m)return;
+   await recibe(m.path==="/"?Object.values(m.data||{}):[m.data]);
+   listaNube=true;programaSubida()};
+  fuente.addEventListener("put",llega);fuente.addEventListener("patch",llega);
+ };
+ abreCanal();
+ addEventListener("online",abreCanal);
+ addEventListener("visibilitychange",()=>{if(!document.hidden)abreCanal()});
+}
+conecta();
 addEventListener("visibilitychange",()=>{if(!document.hidden&&$("#sheet").hidden)pinta()});
 if("serviceWorker" in navigator&&isSecureContext)navigator.serviceWorker.register("sw.js").catch(()=>{});
 </script>
@@ -487,6 +566,7 @@ if("serviceWorker" in navigator&&isSecureContext)navigator.serviceWorker.registe
  if(!k)return nota("Abre el enlace que te envió Lema, o pégalo aquí.",true);
  try{localStorage.setItem(G,k)}catch(e){}
  if(location.hash.slice(1)!==k)history.replaceState(history.state,"","#"+k);
+ window.__K=k;window.__DB="https://lema-app-cf669-default-rtdb.firebaseio.com";
  const s=document.createElement("script");s.textContent=document.getElementById("codigo").textContent.replace("/*DATOS*/null/*FIN*/","window.__D");document.body.appendChild(s);
  addEventListener("visibilitychange",async()=>{if(document.hidden||!document.getElementById("sheet").hidden)return;try{const n=await pide();if(n.length!==b.length||n.some((v,i)=>v!==b[i]))location.reload()}catch(e){}});
 })();
