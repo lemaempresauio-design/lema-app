@@ -2,7 +2,7 @@
 <html lang="es">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-7IO0MKGL5xIqQfmJq24KWX2aZQE9lzEqyo1RcVXC+vc=' 'sha256-2g/NfczbKu6+io/JYJl+ncpwInfsZPtoOkIo1/cgyBU='; style-src 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'self' https://*.firebaseio.com https://script.google.com https://script.googleusercontent.com; manifest-src 'self'; worker-src 'self'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-7IO0MKGL5xIqQfmJq24KWX2aZQE9lzEqyo1RcVXC+vc=' 'sha256-OoYxodsFWcWm7oO4TWA1ikoTMaNqDBrKTIGSPScCx+g='; style-src 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'self' https://*.firebaseio.com https://script.google.com https://script.googleusercontent.com; manifest-src 'self'; worker-src 'self'">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Lema Studio">
@@ -742,6 +742,8 @@ conecta();
 for(const g of ["gesturestart","gesturechange"])addEventListener(g,e=>e.preventDefault(),{passive:false});   /* Safari del iPhone ignora user-scalable */
 refrescaCita();addEventListener("visibilitychange",()=>{if(!document.hidden)refrescaCita()});
 addEventListener("visibilitychange",()=>{if(!document.hidden&&$("#sheet").hidden)pinta()});
+/* con el inicio ya en pantalla, se traen las fotos de lo demás para que abra al instante */
+setTimeout(()=>new Set(DATOS.meses.flatMap(m=>m.piezas.flatMap(p=>[...(p.fotos||[]),p.portada]))).forEach(n=>{if(n)new Image().src=`img/${n}.webp`}),3200);
 if("serviceWorker" in navigator&&isSecureContext)navigator.serviceWorker.register("sw.js").catch(()=>{});
 </script>
 <script>
