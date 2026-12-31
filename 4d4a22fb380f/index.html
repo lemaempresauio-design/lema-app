@@ -2,7 +2,7 @@
 <html lang="es">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-NQpAEtZHfm3S5tDIpR37agH7/LUlr3Qx24Sssp0+nno=' 'sha256-hiLCRGGBhem3NXmLRCmCFMn/nEwWy2awO9LWO9hrLGE='; style-src 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'self' https://*.firebaseio.com; manifest-src 'self'; worker-src 'self'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-NQpAEtZHfm3S5tDIpR37agH7/LUlr3Qx24Sssp0+nno=' 'sha256-eFAqt0faknR5THabUouTBX7jUQAm1W30wNR/Gur5oig='; style-src 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'self' https://*.firebaseio.com; manifest-src 'self'; worker-src 'self'">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Lema">
@@ -178,6 +178,7 @@ button:not(:disabled):active,.ver:active{transform:scale(.97)}button{transition:
 @media(min-width:700px){.page,.sheet{max-width:680px}.sheet [data-c="speech"] p,.sheet [data-c="cierre"] p{font-size:22px}}
 .resumen.nums{display:flex}a.inst{text-decoration:none;color:inherit}
 a.btn,label.btn{display:block;text-align:center;text-decoration:none;cursor:pointer;box-sizing:border-box}.cap{display:block;max-width:100%;max-height:min(300px,40vh);margin:0 auto;border-radius:16px}
+.row.preg .t{white-space:normal;line-height:1.3}.expl{font-size:14px;color:var(--mute);margin:0 0 12px;line-height:1.4}
 </style>
 </head>
 <body>
@@ -276,7 +277,7 @@ function pintaHoy(){
  const ps=proximos(), a=porAprobar();
  let h=cabecera()+`<h1>Hoy. <span>${ahora().toLocaleDateString("es-EC",{weekday:"long",day:"numeric",month:"long"}).replace(",","")}.</span></h1>`+prep()+bannerPago()+agenda();
  const d=porConfirmar().length;
- if(d)h+=`<button class="inst" id="bDatos"><span class="ic">${I.avance}</span><span class="b"><span class="t">Confirma tus datos</span><span class="d">${cuenta(porConfirmar())}</span></span>${I.ch}</button>`;
+ if(d)h+=`<button class="inst" id="bDatos"><span class="ic">${I.avance}</span><span class="b"><span class="t">Tenemos preguntas para ti</span><span class="d">Sobre ${cuenta(porConfirmar())}</span></span>${I.ch}</button>`;
  if(a.length)h+=`<h2>Para tu aprobación. <span>${a.length}</span></h2><div class="list">${a.map(p=>fila(p,false)).join("")}</div><div class="gap"></div>`;
  if(ps.length){const x=ps[0];
   h+=`<button class="hero" data-p="${x.p.clave}"><span class="k">${falta(x.dias)}</span><span class="t">${esc(x.p.titulo)}</span><span class="m">${esc(x.p.fecha)} · ${TIPO[x.p.tipo]}</span>${x.p.fotos?fotos(x.p):`<span class="g">${marcas(val(x.p,"gancho"))}</span>`}</button>`;
@@ -400,10 +401,11 @@ const sinResponder=p=>(p.confirmar||[]).filter(q=>!local.resp?.[p.clave]?.preg?.
 function porConfirmar(){const l=DATOS.meses.flatMap(m=>m.piezas.map(p=>({p,d:fechaDe(p,m)}))).filter(x=>x.p.confirmar&&["grabar","edicion"].includes(estadoDe(x.p))&&x.d>=ahora()&&sinResponder(x.p)).sort((a,b)=>a.d-b.d),cerca=l.filter(x=>(x.d-ahora())/864e5<=21);return (cerca.length?cerca:l.slice(0,4)).map(x=>x.p)}
 function hojaDatos(){
  const l=porConfirmar();
- const estado=p=>{const f=sinResponder(p);return `${f} pregunta${f===1?"":"s"}`};
- abre(`<h3>Confirma tus datos</h3><div class="list">${l.map(p=>`<button class="row" data-p="${p.clave}" data-lista="1"><span class="b"><span class="t">${esc(p.titulo)}</span><span class="m" style="display:block">${esc(p.fecha)}</span></span><span class="est">${estado(p)}</span>${I.ch}</button>`).join("")}</div>${l.length?"":`<div class="card"><p>Todo confirmado ✓</p></div>`}`);
+ /* cada fila muestra la pregunta misma; el título del video va debajo, como referencia */
+ const fila_=p=>{const f=sinResponder(p),q=p.confirmar.find(q=>!local.resp?.[p.clave]?.preg?.[q]);return `<button class="row preg" data-p="${p.clave}" data-lista="1"><span class="b"><span class="t">${esc(q)}</span><span class="m" style="display:block">Video «${esc(p.titulo)}» · ${esc(p.fecha)}${f>1?` · ${f} preguntas`:""}</span></span>${I.ch}</button>`};
+ abre(`<h3>Preguntas para ti</h3>${l.length?`<p class="expl">Antes de grabar necesitamos saber esto. Toca una para responder.</p><div class="list">${l.map(fila_).join("")}</div>`:`<div class="card"><p>Todo respondido ✓</p></div>`}`);
 }
-const CAMPOS=[["gancho","Gancho"],["idea","La idea"],["speech","Guion"],["cierre","Cierre"],["textos","Texto en pantalla"],["graba","Tomas"]];
+const CAMPOS=[["gancho","Así empieza el video"],["idea","De qué trata"],["speech","Lo que vas a decir"],["cierre","Así termina"],["textos","Letras en pantalla"],["graba","Qué vamos a grabar"]];
 const campo=(p,k,n)=>{if(!p[k])return "";const c=local.resp?.[p.clave]?.campos[k],mio=c&&c.de===p[k]&&c.a!==c.de,viejo=c&&c.de!==p[k]&&c.a!==p[k];
  return `<div class="card" data-c="${k}"><div class="k">${n}<button class="edita" data-edita="${k}" aria-label="Cambiar ${n.toLowerCase()}">Cambiar</button></div><p>${marcas(val(p,k))}</p>${mio?`<button class="antes deshacer" data-deshacer="${k}">Cambiado · Deshacer</button>`:""}${viejo?`<div class="antes">Tu cambio anterior: ${esc(c.a)}</div>`:""}</div>`};
 let abierta=null;
@@ -423,7 +425,7 @@ function hojaPieza(id){
  if(e==="publicado")h+=enlace(p.link,"Ver publicación");
  const pide=pedido(p);if(pide&&e==="aprobar")h+=`<div class="card"><div class="k">Pediste este cambio<button class="edita fija" data-cambio="${p.clave}">Editar</button></div><p>${esc(pide)}</p><button class="antes deshacer" data-nocambio="${p.clave}">Cancelar cambio</button></div>`;
  if(pregunta){const x=local.resp?.[p.clave]?.preg||{};
-  h+=`<div class="card confirma"><div class="k">Confirma estos datos</div>${p.confirmar.map((q,i)=>`<div class="q"><p>${esc(q)}</p><div class="sis">${opciones(p,i).map(v=>`<button class="sib${x[q]===v?" on":""}" data-si="${i}" data-r="${v}" aria-pressed="${x[q]===v}">${v}</button>`).join("")}</div><textarea maxlength="4000" rows="2" data-q="${i}" aria-label="${esc(q)}" placeholder="${opciones(p,i).length&&q!=="¿Hay premio?"?"Si quieres, explica aquí":Object.entries(p.huecos||{}).some(([h,n])=>n===i&&/cu[aá]nt/i.test(h))?"Escribe el número en cifras, por ejemplo 4":p.confirmar[i]==="¿Hay premio?"?"¿Qué premio?":"Escribe aquí"}">${esc(x[q]&&!SI.includes(x[q])?x[q]:"")}</textarea></div>`).join("")}</div>`;
+  h+=`<div class="card confirma"><div class="k">${p.confirmar.length>1?"Respóndenos":"Una pregunta"}</div><p class="expl">No falta nada tuyo en el video: solo queremos decir la verdad.</p>${p.confirmar.map((q,i)=>`<div class="q"><p>${esc(q)}</p><div class="sis">${opciones(p,i).map(v=>`<button class="sib${x[q]===v?" on":""}" data-si="${i}" data-r="${v}" aria-pressed="${x[q]===v}">${v}</button>`).join("")}</div><textarea maxlength="4000" rows="2" data-q="${i}" aria-label="${esc(q)}" placeholder="${opciones(p,i).length&&q!=="¿Hay premio?"?"Si quieres, explica aquí":Object.entries(p.huecos||{}).some(([h,n])=>n===i&&/cu[aá]nt/i.test(h))?"Escribe el número en cifras, por ejemplo 4":p.confirmar[i]==="¿Hay premio?"?"¿Qué premio?":"Escribe aquí"}">${esc(x[q]&&!SI.includes(x[q])?x[q]:"")}</textarea></div>`).join("")}</div>`;
  }
  const c=k=>campo(p,k,CAMPOS.find(x=>x[0]===k)[1]),grabar=e==="grabar";
  h+=c("gancho")+`<details${grabar&&!pregunta?" open":""}><summary><span class="v">Ver guion</span><span class="o">Ocultar guion</span></summary>${["speech","cierre","graba"].map(c).join("")}<details class="mas"><summary><span class="v">Ver más</span><span class="o">Ocultar</span></summary>${["idea","textos"].map(c).join("")}</details></details>`;
