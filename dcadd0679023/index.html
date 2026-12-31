@@ -2,7 +2,7 @@
 <html lang="es">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-7IO0MKGL5xIqQfmJq24KWX2aZQE9lzEqyo1RcVXC+vc=' 'sha256-7iFZWN1JcN7km5dVQ2bJ5yKYv03orkOSj5a5Mw38kK8='; style-src 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'self' https://*.firebaseio.com https://script.google.com https://script.googleusercontent.com; manifest-src 'self'; worker-src 'self'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-7IO0MKGL5xIqQfmJq24KWX2aZQE9lzEqyo1RcVXC+vc=' 'sha256-bsm4QRaymzHI1HYEm0DsY1Xmhe3uHIttWBnjIxMR0z8='; style-src 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'self' https://*.firebaseio.com https://script.google.com https://script.googleusercontent.com; manifest-src 'self'; worker-src 'self'">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Lema Studio">
@@ -96,6 +96,11 @@ h2{font-size:21px;font-weight:600;letter-spacing:-.015em;margin:22px 2px 10px}
 .inst .b{flex:1;min-width:0}
 .inst .t{display:block;font-size:16px;font-weight:600;letter-spacing:-.01em}
 .inst .d{display:block;font-size:12.5px;color:var(--mute);margin-top:1px}
+/* guardar la app: titila para que no se pase por alto */
+.inst.guarda{background:var(--lema)!important;color:#fff;margin:4px 0 16px;padding:18px 16px;animation:titila 1.15s ease-in-out infinite}
+.inst.guarda img{box-shadow:0 0 0 2px #fff}.inst.guarda .t{font-size:17px;font-weight:700}.inst.guarda svg{color:#fff;stroke:#fff}
+@keyframes titila{0%,100%{transform:scale(1);filter:brightness(1);box-shadow:0 0 0 0 color-mix(in srgb,var(--lema) 70%,transparent)}50%{transform:scale(1.025);filter:brightness(1.22);box-shadow:0 0 0 10px color-mix(in srgb,var(--lema) 0%,transparent)}}
+@media(prefers-reduced-motion:reduce){.inst.guarda{animation:none}}
 .paso{display:flex;gap:12px;align-items:center;padding:9px 0;font-size:15px;line-height:1.35}
 .paso i{font-style:normal;width:26px;height:26px;border-radius:50%;background:#fff;display:grid;place-items:center;font-weight:700;font-size:13px;flex:none}
 .vacio{font-size:14px;color:var(--mute);padding:14px 16px}
@@ -323,7 +328,7 @@ function prep(){
 }
 function pintaHoy(){
  const ps=proximos(), a=porAprobar();
- let h=cabecera()+`<h1>Hoy. <span>${ahora().toLocaleDateString("es-EC",{weekday:"long",day:"numeric",month:"long"}).replace(",","")}.</span></h1>`+prep()+bannerPago()+agenda();
+ let h=cabecera()+instalar()+`<h1>Hoy. <span>${ahora().toLocaleDateString("es-EC",{weekday:"long",day:"numeric",month:"long"}).replace(",","")}.</span></h1>`+prep()+bannerPago()+agenda();
  const d=porConfirmar().length;
  if(d)h+=`<button class="inst" id="bDatos"><span class="ic">${I.avance}</span><span class="b"><span class="t">${d===1&&sinResponder(porConfirmar()[0])===1?"Tenemos una pregunta para ti":"Tenemos preguntas para ti"}</span><span class="d">Sobre ${cuenta(porConfirmar())}</span></span>${I.ch}</button>`;
  if(a.length)h+=`<h2>Para tu aprobación. <span>${a.length}</span></h2><div class="list">${a.map(p=>fila(p,false)).join("")}</div><div class="gap"></div>`;
@@ -332,8 +337,7 @@ function pintaHoy(){
   if(ps.length>1)h+=`<h2>Después.</h2><div class="riel">${ps.slice(1,4).map(y=>tarjeta(y.p)).join("")}</div>`;
  }
  else h+=`<div class="card lock"><div class="t">Estamos preparando tu próximo mes</div></div>`;
- const extra=instalar();
- $("#app").innerHTML=h+(extra?`<div class="gap"></div>`+extra:"");
+ $("#app").innerHTML=h;
 }
 function tarjeta(p){
  return `<button class="tj" data-p="${p.clave}"><span class="k">${esc(p.fecha)} · ${TIPO[p.tipo]}</span><span class="t">${esc(p.titulo)}</span>${fotos(p)}</button>`;
@@ -358,7 +362,7 @@ const PUNTOS='<svg viewBox="0 0 24 24" width="20" height="20" fill="currentColor
 function instalar(){
  const sola=matchMedia("(display-mode: standalone)").matches||navigator.standalone;
  if(sola||local.instOk||window.name==="panel")return "";   /* desde el panel de José no hace falta */
- return `<button class="inst" id="bInst"><img src="${ICO()}" alt=""><span class="b"><span class="t">Toca aquí para guardar la app</span></span>${I.ch}</button>`;
+ return `<button class="inst guarda" id="bInst"><img src="${ICO()}" alt=""><span class="b"><span class="t">Toca aquí para guardar la app</span></span>${I.ch}</button>`;
 }
 /* primero pregunta el celular; después, los pasos de ese celular */
 let celular="";
