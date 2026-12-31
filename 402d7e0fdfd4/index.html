@@ -2,7 +2,7 @@
 <html lang="es">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-NQpAEtZHfm3S5tDIpR37agH7/LUlr3Qx24Sssp0+nno=' 'sha256-6hQDvryVNtFuRBR1nMJB76/yoN6LFf9Qxk+U01BJL8M='; style-src 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'self' https://*.firebaseio.com; manifest-src 'self'; worker-src 'self'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-NQpAEtZHfm3S5tDIpR37agH7/LUlr3Qx24Sssp0+nno=' 'sha256-hiLCRGGBhem3NXmLRCmCFMn/nEwWy2awO9LWO9hrLGE='; style-src 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'self' https://*.firebaseio.com; manifest-src 'self'; worker-src 'self'">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Lema">
@@ -203,7 +203,9 @@ const I={
  lock:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="10.5" width="14" height="10" rx="3"/><path d="M8 10.5V8a4 4 0 0 1 8 0v2.5"/></svg>'
 };
 const $=s=>document.querySelector(s), esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
-const K="lema-"+DATOS.cliente.nombre;
+/* ?prueba: para probar en un celular sin tocar lo del cliente (solo existe en la sala de prueba de CompraEcuador) */
+const PRUEBA=DATOS.cliente.nombre==="CompraEcuador"&&new URLSearchParams(location.search).has("prueba");
+const K="lema-"+DATOS.cliente.nombre+(PRUEBA?"-prueba":"");
 /* los números se repiten entre meses: cada video se identifica por mes y número */
 DATOS.meses.forEach(m=>m.piezas.forEach(p=>p.clave=m.id+"-"+p.id));
 let local={};try{local=JSON.parse(localStorage.getItem(K)||"{}")}catch(e){}
@@ -313,7 +315,7 @@ function hojaInstalar(){
  abre(`<div style="text-align:center"><img src="${ICO()}" alt="" style="width:64px;height:64px;border-radius:15px;margin-top:4px"><h3>Guarda la app</h3></div><div class="card">${pasos.map((x,i)=>`<div class="paso"><i>${i+1}</i><span>${x}</span></div>`).join("")}</div><div class="gap"></div><button class="btn" id="instOk">Ya la guardé</button><div class="gap"></div><button class="btn sec" data-x>Después</button>`);
 }
 function cabecera(){
- return `<div class="top"><div class="logo">${esc(DATOS.cliente.inicial)}</div><div><div class="n">${esc(DATOS.cliente.nombre)}</div></div><img class="lema" src="${LOGO}" alt="Lema Studio"></div>`;
+ return `<div class="top"><div class="logo">${esc(DATOS.cliente.inicial)}</div><div><div class="n">${esc(DATOS.cliente.nombre)}${PRUEBA?" · PRUEBA":""}</div></div><img class="lema" src="${LOGO}" alt="Lema Studio"></div>`;
 }
 function pintaPlan(){
  const m=DATOS.meses[mes];
@@ -624,7 +626,7 @@ async function conecta(){
  if(!window.__K||!window.__DB)return;
  const raw=Uint8Array.from(atob(window.__K.replace(/-/g,"+").replace(/_/g,"/")),c=>c.charCodeAt(0));
  llaveNube=await crypto.subtle.importKey("raw",raw,"AES-CBC",false,["encrypt","decrypt"]);
- urlNube=`${window.__DB}/e/${await hex(window.__K+"sala")}`;
+ urlNube=`${window.__DB}/e/${await hex(window.__K+(PRUEBA?"prueba":"sala"))}`;
  const abreCanal=()=>{
   listaNube=false;fuente?.close();fuente=new EventSource(urlNube+".json");fuente.onerror=()=>{listaNube=false;programaSubida()};
   const llega=async e=>{const m=JSON.parse(e.data);if(!m)return;
