@@ -2,7 +2,7 @@
 <html lang="es">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-7IO0MKGL5xIqQfmJq24KWX2aZQE9lzEqyo1RcVXC+vc=' 'sha256-dPaOq45annzas1xAm0kUCkwR3XQ4wDD9tPWW1eH/MP8='; style-src 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'self' https://*.firebaseio.com https://script.google.com https://script.googleusercontent.com; manifest-src 'self'; worker-src 'self'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-7IO0MKGL5xIqQfmJq24KWX2aZQE9lzEqyo1RcVXC+vc=' 'sha256-4GOMsnXG+vYsOwah5mn8pSPkcEzmDib0Q3aWBr0Dd2g='; style-src 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'self' https://*.firebaseio.com https://script.google.com https://script.googleusercontent.com; manifest-src 'self'; worker-src 'self'">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Lema Studio">
@@ -533,7 +533,7 @@ let captura="",otra=false;
 function hojaPago(){
  const g=DATOS.pago,ya=reciente()&&!otra;
  const subiendose=!!window.__K&&faltaSubir().some(k=>k.startsWith("cap|"));
- const cuenta_=`<div class="card"><div class="dato"><span>Paga el</span><span>${esc(desde())}</span></div><div class="dato"><span>Último día</span><span>${esc(vence())}</span></div>${g.monto?`<div class="dato"><span>Monto</span><span>${esc(g.monto)}</span></div>`:""}${g.datos.map(d=>`<div class="dato"><span>${esc(d[0])}</span><span>${esc(d[1])}${d[0]==="Número"?`<button class="copiar" data-copia="${esc(d[1])}" aria-label="Copiar número de cuenta" >${COPIA}</button>`:""}</span></div>`).join("")}</div><div class="gap"></div>`;
+ const cuenta_=`<div class="card"><div class="dato"><span>Paga el</span><span>${esc(desde())}</span></div><div class="dato"><span>Último día</span><span>${esc(vence())}</span></div>${g.monto?`<div class="dato"><span>Monto</span><span>${esc(g.monto)}</span></div>`:""}</div><div class="gap"></div>`;
  const elegir=(clase,t)=>`<button class="${clase}" id="bElige">${t}</button><input type="file" accept="image/*" id="fCap" hidden>`;
  const h=ya?`<div class="card"><p>${subiendose?"Enviando… no cierres la app":"Comprobante enviado ✓"}<br>Tu próximo pago es el ${esc(vence())}.</p></div><div class="gap"></div>${cita("btn","Agendar grabación")}<div class="gap"></div>${elegir("btn sec","Cambiar captura")}`
   :(captura?`<img class="cap" src="${captura}" alt="Captura del pago"><div class="gap"></div><button class="btn" id="bPagado">Ya pagué, enviar</button><div class="gap"></div>${elegir("btn sec","Elegir otra")}`:cuenta_+elegir("btn","Subir captura del pago"));
