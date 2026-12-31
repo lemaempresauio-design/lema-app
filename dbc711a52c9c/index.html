@@ -2,7 +2,7 @@
 <html lang="es">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-NQpAEtZHfm3S5tDIpR37agH7/LUlr3Qx24Sssp0+nno=' 'sha256-6ltfxvUfDffCSLCsHqsgxwW1rztwYXQvV5jZ0eWaing='; style-src 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'self' https://*.firebaseio.com; manifest-src 'self'; worker-src 'self'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-NQpAEtZHfm3S5tDIpR37agH7/LUlr3Qx24Sssp0+nno=' 'sha256-6hQDvryVNtFuRBR1nMJB76/yoN6LFf9Qxk+U01BJL8M='; style-src 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'self' https://*.firebaseio.com; manifest-src 'self'; worker-src 'self'">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Lema">
@@ -177,7 +177,7 @@ button:not(:disabled):active,.ver:active{transform:scale(.97)}button{transition:
 .sheet [data-c="speech"] p,.sheet [data-c="cierre"] p{font-size:19px;line-height:1.5}
 @media(min-width:700px){.page,.sheet{max-width:680px}.sheet [data-c="speech"] p,.sheet [data-c="cierre"] p{font-size:22px}}
 .resumen.nums{display:flex}a.inst{text-decoration:none;color:inherit}
-a.btn,label.btn{display:block;text-align:center;text-decoration:none;cursor:pointer;box-sizing:border-box}.cap{display:block;max-width:100%;max-height:300px;margin:0 auto;border-radius:16px}
+a.btn,label.btn{display:block;text-align:center;text-decoration:none;cursor:pointer;box-sizing:border-box}.cap{display:block;max-width:100%;max-height:min(300px,40vh);margin:0 auto;border-radius:16px}
 </style>
 </head>
 <body>
@@ -227,7 +227,10 @@ const estadoDe=p=>{const o=local.est&&local.est[p.clave];return o&&o.de===p.esta
 const pagoOk=()=>DATOS.pago.estado==="pagado";
 /* al subir la captura, ese ciclo queda pagado y la fecha pasa sola al mes siguiente */
 const sigMes=iso=>{const [a,m,d]=iso.split("-").map(Number),x=new Date(a,m,1),tope=new Date(a,m+1,0).getDate();return `${x.getFullYear()}-${String(x.getMonth()+1).padStart(2,"0")}-${String(Math.min(DATOS.pago.dia||d,tope)).padStart(2,"0")}`};
-const pagado=()=>{const g=DATOS.pago,c=local.comprobante;return c&&g.limite&&c>=g.limite&&c!==g.rechazado?c:""};
+/* se guarda «fecha#envío»: así un comprobante rechazado se puede volver a mandar */
+const pagado=()=>{const g=DATOS.pago,v=local.comprobante||"",c=String(v).split("#")[0];return c&&g.limite&&c>=g.limite&&v!==g.rechazado?c:""};
+/* pagado y el siguiente todavía lejos */
+const reciente=()=>!!pagado()&&(limite()-ahora())/864e5>10;
 const ciclo=()=>pagado()?sigMes(pagado()):DATOS.pago.limite||DATOS.pago.vence;
 const enLetras=iso=>{const [,m,d]=iso.split("-").map(Number);return `${d} de ${MESES[m-1]}`};
 const vence=()=>pagado()?enLetras(ciclo()):DATOS.pago.vence;
@@ -287,7 +290,7 @@ function tarjeta(p){
 function bannerPago(){
  const g=DATOS.pago,l=limite();
  if(!g.vence)return "";
- if(pagado()&&l&&(l-ahora())/864e5>10)return `<div class="pago ok"><div><div class="t">Plan al día · próximo pago ${esc(vence())}</div></div></div>`;
+ if(reciente())return `<button class="pago ok" id="bPago"><div><div class="t">Plan al día · próximo pago ${esc(vence())}</div></div></button>`;
  if(pagoOk())return l&&(ahora()-l)/864e5>25?"":`<div class="pago ok"><div><div class="t">Plan al día</div></div></div>`;
  const v=vencido(),urge=v||(l&&(l-ahora())/864e5<=3);
  return `<button class="pago${urge?"":" calma"}" id="bPago"><div><div class="t">${(v?"Pago vencido · ":"Pago · ")+esc((g.monto?g.monto+" · ":"")+(v?vence():desde()))}</div></div><span class="go">Pagar</span></button>`;
@@ -448,13 +451,15 @@ function copia(txt){
 /* captura del pago: se achica en el celular y viaja cifrada en partes */
 let captura="",otra=false;
 function hojaPago(){
- const g=DATOS.pago,ya=pagado()&&!otra;
+ const g=DATOS.pago,ya=reciente()&&!otra;
+ const subiendose=!!window.__K&&faltaSubir().some(k=>k.startsWith("cap|"));
  const cuenta_=`<div class="card"><div class="dato"><span>Paga el</span><span>${esc(desde())}</span></div><div class="dato"><span>Último día</span><span>${esc(vence())}</span></div>${g.monto?`<div class="dato"><span>Monto</span><span>${esc(g.monto)}</span></div>`:""}${g.datos.map(d=>`<div class="dato"><span>${esc(d[0])}</span><span>${esc(d[1])}${d[0]==="Número"?`<button class="copiar" data-copia="${esc(d[1])}" aria-label="Copiar número de cuenta" >${COPIA}</button>`:""}</span></div>`).join("")}</div><div class="gap"></div>`;
- const elegir=(clase,t)=>`<label class="${clase}">${t}<input type="file" accept="image/*" id="fCap" hidden></label>`;
- const h=ya?`<div class="card"><p>Comprobante enviado ✓<br>Tu próximo pago es el ${esc(vence())}.</p></div><div class="gap"></div>${cita("btn","Agendar grabación")}<div class="gap"></div><button class="btn sec" id="bOtra">Cambiar captura</button>`
-  :cuenta_+(captura?`<img class="cap" src="${captura}" alt="Captura del pago"><div class="gap"></div><button class="btn" id="bPagado">Ya pagué, enviar</button><div class="gap"></div>${elegir("btn sec","Elegir otra")}`:elegir("btn","Subir captura del pago"));
- abre(`<h3>Pago</h3>`+h);
- const f=$("#fCap"); if(f)f.onchange=()=>f.files[0]&&achica(f.files[0]).then(x=>{captura=x;hojaPago()}).catch(()=>aviso("No pude abrir esa imagen",3000));
+ const elegir=(clase,t)=>`<button class="${clase}" id="bElige">${t}</button><input type="file" accept="image/*" id="fCap" hidden>`;
+ const h=ya?`<div class="card"><p>${subiendose?"Enviando… no cierres la app":"Comprobante enviado ✓"}<br>Tu próximo pago es el ${esc(vence())}.</p></div><div class="gap"></div>${cita("btn","Agendar grabación")}<div class="gap"></div>${elegir("btn sec","Cambiar captura")}`
+  :(captura?`<img class="cap" src="${captura}" alt="Captura del pago"><div class="gap"></div><button class="btn" id="bPagado">Ya pagué, enviar</button><div class="gap"></div>${elegir("btn sec","Elegir otra")}`:cuenta_+elegir("btn","Subir captura del pago"));
+ abre(`<h3 data-pago>Pago</h3>`+h);
+ if(captura)$("#bPagado")?.scrollIntoView({block:"end"});
+ const f=$("#fCap"); if(f)f.onchange=()=>f.files[0]&&achica(f.files[0]).then(x=>{captura=x;otra=reciente();hojaPago()}).catch(()=>aviso("No pude abrir esa imagen",3000));
 }
 async function achica(archivo){
  const url=URL.createObjectURL(archivo),im=new Image();
@@ -467,10 +472,10 @@ async function achica(archivo){
 }
 function enviaPago(){
  if(!captura)return;
- const para=otra&&pagado()?pagado():ciclo(),n=Math.ceil(captura.length/12000);
+ const para=otra&&reciente()?pagado():ciclo(),n=Math.ceil(captura.length/12000);
  local.cap={};for(let i=0;i<n;i++)local.cap[para+"|"+i]=n+":"+captura.slice(i*12000,(i+1)*12000);
  local.visto=local.visto||{};for(const k in local.visto)if(k.startsWith("cap|")&&!(k.slice(4) in local.cap))delete local.visto[k];
- local.comprobante=para;captura="";otra=false;guarda();pinta();hojaPago();
+ local.comprobante=para+"#"+Date.now().toString(36);captura="";otra=false;guarda();pinta();hojaPago();
 }
 const porGrabar=()=>DATOS.meses.flatMap(m=>m.piezas.map(p=>({p,d:fechaDe(p,m)}))).filter(x=>estadoDe(x.p)==="grabar"&&(ahora()-x.d)/864e5<=14).sort((a,b)=>(a.d<ahora())-(b.d<ahora())||a.d-b.d).slice(0,4).map(x=>x.p);
 function hojaListo(){
@@ -536,10 +541,10 @@ document.addEventListener("click",ev=>{
  if(t.dataset.marca){const k=t.dataset.marca;(local.listo=local.listo||{})[k]=!local.listo[k];guarda();if(t.dataset.hoy){const on=!!local.listo[k],c=cosas(),n=c.filter(x=>local.listo[x.k]).length;t.classList.toggle("si",on);t.setAttribute("aria-pressed",on);if(n===c.length||document.querySelector("#app .prep>#bAvisa")||(!c[0].f&&t.parentNode.querySelectorAll(".marca:not(.si)").length===0))return pinta();$("#nPrep").textContent=n?`${n} de ${c.length}`:"";return}t.classList.toggle("si",local.listo[k]);cuentaListo();pinta();return t.setAttribute("aria-pressed",local.listo[k])}
  if(t.id==="instOk"){local.instOk=1;guarda();cierra();return pinta()}
  if(t.id==="bInst"){if(avisoInstalar){avisoInstalar.prompt();avisoInstalar=null;return}return hojaInstalar()}
- if(t.id==="bPago"){otra=false;return hojaPago()}
+ if(t.id==="bPago"){otra=false;captura="";return hojaPago()}
  if(t.dataset.copia)return copia(t.dataset.copia).then(()=>{t.innerHTML=LISTO;setTimeout(()=>t.innerHTML=COPIA,1600)}).catch(()=>{});
  if(t.id==="bPagado")return enviaPago();
- if(t.id==="bOtra"){otra=true;captura="";return hojaPago()}
+ if(t.id==="bElige")return $("#fCap").click();
  if(t.id==="bCambio"){const x=$("#txt").value.trim();if(!x)return;const p=pieza(t.dataset.id);resp(p.clave).pide={x,r:p.ronda||0};guarda();cierra();pinta();return celebra(p,"Cambio pedido","Lema lo revisa")}
  if(t.dataset.ok){const p=pieza(t.dataset.ok);delete resp(p.clave).pide;(local.est=local.est||{})[p.clave]={de:p.estado,r:p.ronda||0,a:"programado"};guarda();cierra();pinta();return celebra(p)}
  if(t.dataset.cambio){abre(`<h3>Pedir un cambio</h3><textarea maxlength="4000" id="txt" rows="5" style="width:100%;font:inherit;font-size:16px;border:0;background:var(--card);border-radius:14px;padding:12px;resize:none" placeholder="¿Qué cambiamos?" aria-label="Qué cambiamos">${esc(pedido(pieza(t.dataset.cambio)))}</textarea><div class="gap"></div><button class="btn" id="bCambio" data-id="${t.dataset.cambio}" ${pedido(pieza(t.dataset.cambio))?"":"disabled"}>Pedir cambio</button>`);$("#txt").oninput=e=>$("#bCambio").disabled=!e.target.value.trim()}
@@ -592,7 +597,7 @@ async function sube(){
  }catch(e){fallo++}
  subiendo=false;
  if(fallo){aviso("Pendiente de enviar");clearTimeout(espera);espera=setTimeout(sube,8000)}
- else if(subio){aviso("Guardado ✓",1500);if(faltaSubir().length)programaSubida()}
+ else if(subio){aviso("Guardado ✓",1500);if(!captura&&!$("#sheet").hidden&&$("#sheet [data-pago]"))hojaPago();if(faltaSubir().length)programaSubida()}
 }
 async function recibe(textos){
  let cambio=false;sella();const ya=local.nube=local.nube||{};
