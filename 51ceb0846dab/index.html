@@ -2,7 +2,7 @@
 <html lang="es">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-U6PPW+l7wOeeItZuT0279Sm0jf+B2xgMzj/F0IEIpB4='; style-src 'unsafe-inline'; img-src 'self'; connect-src 'self'; frame-src 'self'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-tr5JWiLvTg8+yTyqPSIbMoVSb33TdZ4hgQhCxN4b/5s='; style-src 'unsafe-inline'; img-src 'self'; connect-src 'self'; frame-src 'self'">
 <meta name="robots" content="noindex">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -37,6 +37,7 @@ iframe.entra{opacity:0}
 /* cada cliente baja desde el logo hasta su sitio, uno detrás de otro */
 .abierto #otros button{opacity:1;transform:none;transition:transform .72s cubic-bezier(.2,1.12,.32,1) calc(var(--n)*42ms),opacity .3s ease calc(var(--n)*42ms)}
 @media (prefers-reduced-motion:reduce){#otros button,.abierto #otros button{transform:none;transition:opacity .2s ease}}
+.ini{overflow:hidden;background:#fff}.ini img{width:100%;height:100%;object-fit:cover;border-radius:inherit}
 </style>
 </head>
 <body>
@@ -70,12 +71,13 @@ iframe.entra{opacity:0}
   for(const n of ["pointerup","pointercancel","touchend","touchcancel"])d.addEventListener(n,suelta);
   d.addEventListener("contextmenu",e=>{if(e.target.closest&&e.target.closest(".top .logo"))e.preventDefault()});
  }
+ function ini(c){const e=crea("span","ini"),i=crea("img");i.src=c.foto;i.alt="";e.append(i);return e}
  function abre(logo){
   const r=logo.getBoundingClientRect(),v=$("ver").getBoundingClientRect(),x=v.left+r.left+r.width/2-18,y=v.top+Math.max(r.top+r.height/2-18,8),a=$("actual"),o=$("otros");
-  a.style.left=x+"px";a.style.top=y+"px";a.replaceChildren(crea("span","ini",cual.inicial),crea("span","",cual.nombre));
+  a.style.left=x+"px";a.style.top=y+"px";a.replaceChildren(ini(cual),crea("span","",cual.nombre));
   o.style.left=x+"px";o.style.top=y+50+"px";o.style.width=Math.min(innerWidth-x-18,380)+"px";o.style.maxHeight=v.bottom-y-50+"px";o.scrollTop=0;
   o.replaceChildren(...lista.filter(c=>c!==cual).map((c,i)=>{
-   const b=crea("button");b.setAttribute("role","menuitem");b.style.setProperty("--n",i);b.append(crea("span","ini",c.inicial),crea("span","",c.nombre));
+   const b=crea("button");b.setAttribute("role","menuitem");b.style.setProperty("--n",i);b.append(ini(c),crea("span","",c.nombre));
    b.onclick=()=>{if(performance.now()-abiertoEn<300)return;cierra();muestra(c)};return b}));
   const p=a.firstChild;p.style.transform="scale(.8)";o.offsetHeight;
   cuerpo.remove("cierra");cuerpo.add("abierto");p.style.transform="";abiertoEn=performance.now();
