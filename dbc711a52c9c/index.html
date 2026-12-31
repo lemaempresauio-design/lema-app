@@ -146,13 +146,15 @@ button:focus-visible,summary:focus-visible{outline:3px solid var(--lema);outline
 details .card+.card{margin-top:10px}.fijo:not(:has(button:not([hidden]))){display:none}
 .antes{font-size:13px;color:var(--mute);margin-top:10px;line-height:1.4}.deshacer{min-height:32px;font-weight:600}
 .sis{display:flex;gap:8px}.sis .si{flex:1}.volver{color:var(--lema);font-weight:600;min-height:36px;margin:-6px 0 4px}
-.prep{margin-bottom:12px}.prep .k span{float:right;text-transform:none;letter-spacing:0;font-size:13px;color:var(--lema)}
+.prep{margin-bottom:12px}.prep .k span{float:right;text-transform:none;letter-spacing:0;font-size:13px}
 .prods{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:10px}
 .prod{position:relative;display:flex;flex-direction:column;align-items:center;background:var(--bg);border-radius:16px;padding:10px 6px 8px;border:2px solid transparent;text-align:center}
-.prod img{width:100%;height:72px;object-fit:contain}.prod .nom{font-size:12px;line-height:1.3;color:var(--mute);margin-top:6px;overflow-wrap:anywhere}
+.prod img{width:100%;height:52px;object-fit:contain}.prod .nom{font-size:12px;line-height:1.3;color:var(--mute);margin-top:6px;overflow-wrap:anywhere}
 .prod .chk{position:absolute;top:6px;right:6px;width:24px;height:24px;border-radius:50%;background:#fff;border:2px solid #c7c7cc;display:grid;place-items:center;color:transparent}
 .prod.si{border-color:var(--lema);background:#fff}.prod.si .chk{background:var(--lema);border-color:var(--lema);color:#fff}
-.prep .btn{margin-top:12px}.btn.gris{background:var(--bg)}
+.prep .btn{margin-top:12px}.prep .row{padding:11px 0}.prep .row+.row::before{left:40px}
+.abajo{display:flex;justify-content:space-between;gap:8px;margin:8px 0 -10px}.enlace{font-weight:600;font-size:14px;color:var(--lema);min-height:40px}
+.hecho{display:flex;justify-content:space-between;align-items:center;width:100%;font-weight:600}.btn.gris{background:var(--bg)}
 </style>
 </head>
 <body>
@@ -213,13 +215,20 @@ function proximos(){
 }
 const falta=n=>n===0?"Sale hoy":n===1?"Sale mañana":`En ${n} días`;
 /* antes de grabar: lo de los próximos videos, se marca con un toque */
-const cosas=()=>porGrabar().flatMap(p=>p.fotos?p.fotos.map(n=>({k:p.clave+"-"+n,t:(DATOS.productos||{})[n]||p.titulo,f:n})):(p.listo||[]).map((t,i)=>({k:p.clave+"-l"+i,t})));
+const deVideo=p=>p.fotos?p.fotos.map(n=>({k:p.clave+"-"+n,t:(DATOS.cortos||{})[n]||(DATOS.productos||{})[n]||p.titulo,f:n})):(p.listo||[]).map((t,i)=>({k:p.clave+"-l"+i,t}));
+const cosas=()=>porGrabar().flatMap(deVideo);
+const firmaPrep=c=>c.map(x=>x.k).join(",");
 function prep(){
  const c=cosas();if(!c.length)return "";
- const l=local.listo||{},n=c.filter(x=>l[x.k]).length,fotos=c.filter(x=>x.f);
- return `<div class="card prep"><div class="k">Antes de grabar<span>${n===c.length?"Todo listo ✓":`${n} de ${c.length} listos`}</span></div>`+
- (fotos.length?`<div class="prods">${fotos.map(x=>`<button class="prod${l[x.k]?" si":""}" data-marca="${x.k}" data-hoy="1" aria-pressed="${!!l[x.k]}"><span class="chk">${LISTO}</span><img src="img/${x.f}.webp" alt=""><span class="nom">${esc(x.t)}</span></button>`).join("")}</div>`:`<button class="btn sec gris" id="bListo">Ver y marcar</button>`)+
- (n?`<button class="btn" id="bAvisa">Avisar a Lema</button>`:"")+`</div>`;
+ const l=local.listo||{},n=c.filter(x=>l[x.k]).length,todo=n===c.length;
+ if(todo&&local.prepOk===firmaPrep(c))return `<button class="card prep hecho" id="bListo"><span>Todo listo para grabar ✓</span>${I.ch}</button>`;
+ const fotos=c.filter(x=>x.f),una=porGrabar().map(deVideo).find(v=>v.length&&!v.every(x=>l[x.k]))||[];
+ const cuerpo=fotos.length
+  ?`<div class="prods">${fotos.map(x=>`<button class="prod${l[x.k]?" si":""}" data-marca="${x.k}" data-hoy="1" aria-pressed="${!!l[x.k]}"><span class="chk">${LISTO}</span><img src="img/${x.f}.webp" alt=""><span class="nom">${esc(x.t)}</span></button>`).join("")}</div>`
+  :una.map(x=>`<button class="row marca${l[x.k]?" si":""}" data-marca="${x.k}" data-hoy="1" aria-pressed="${!!l[x.k]}"><span class="chk">${LISTO}</span><span class="b"><span class="t">${esc(x.t)}</span></span></button>`).join("");
+ return `<div class="card prep"><div class="k">Antes de grabar<span id="nPrep">${n?`${n} de ${c.length}`:""}</span></div>${cuerpo}`+
+ (todo?`<button class="btn" id="bAvisa">Confirmar a Lema</button>`:
+ `<div class="abajo"><button class="enlace" id="bTodoListo">Marcar todo</button>${c.length>(fotos.length||una.length)?`<button class="enlace" id="bListo">Ver lo demás</button>`:""}<button class="enlace" id="bAvisa"${n?"":" hidden"}>Avisar lo que hay</button></div>`)+`</div>`;
 }
 function pintaHoy(){
  const ps=proximos(), a=porAprobar();
@@ -394,9 +403,9 @@ function hojaListo(){
   const filas=p.fotos?p.fotos.map(n=>marca(p.clave+"-"+n,nom[n]||p.titulo,n)):(p.listo||[]).map((x,i)=>marca(p.clave+"-l"+i,x));
   if(filas.length)h+=`<div class="grupo">${esc(p.titulo)}</div><div class="list">${filas.join("")}</div>`;
  }
- abre(h);cuentaListo();
+ abre(h+`<div class="fijo"><button class="btn" id="bAvisa" hidden></button></div>`);cuentaListo();
 }
-function cuentaListo(){const t=[...document.querySelectorAll("[data-marca]")],n=t.filter(x=>x.classList.contains("si")).length;$("#cont").textContent=!t.length?"No tienes que preparar nada.":n===t.length?"Todo listo ✓":`${n} de ${t.length} listos`}
+function cuentaListo(){const t=[...document.querySelectorAll("[data-marca]")],n=t.filter(x=>x.classList.contains("si")).length;$("#cont").textContent=!t.length?"No tienes que preparar nada.":n===t.length?"Todo listo ✓":`${n} de ${t.length} listos`;const b=$("#sheet #bAvisa");if(b){b.hidden=!n;b.textContent=n===t.length?"Confirmar a Lema":"Avisar lo que hay"}}
 /* teleprompter: toca el texto para pausar o seguir */
 let tele=null;
 function abreTele(id){
@@ -444,9 +453,10 @@ document.addEventListener("click",ev=>{
  if(t.id==="bEnvia"){const p=pieza(abierta);avisa(`${firma(abierta)}\n\n${lineas(p).join("\n\n")}`);marcaEnviado(p);botonEnvia();return pinta()}
  if(t.id==="bTodo"){verTodo=true;return pinta()}
  if(t.id==="bListo")return hojaListo();
- if(t.id==="bAvisa"){const l=local.listo||{},c=cosas(),f=c.filter(x=>!l[x.k]);return avisa(`${DATOS.cliente.nombre} · Antes de grabar\n${f.length?`Listos: ${c.length-f.length} de ${c.length}\nPor preparar:\n${f.map(x=>"• "+x.t).join("\n")}`:"✅ Todo listo"}`)}
+ if(t.id==="bTodoListo"){const l=local.listo=local.listo||{};cosas().forEach(x=>l[x.k]=true);guarda();return pinta()}
+ if(t.id==="bAvisa"){const l=local.listo||{},c=cosas(),f=c.filter(x=>!l[x.k]);avisa(`${DATOS.cliente.nombre} · Antes de grabar\n${f.length?`Listos: ${c.length-f.length} de ${c.length}\nPor preparar:\n${f.map(x=>"• "+x.t).join("\n")}`:"✅ Todo listo"}`);if(!f.length){local.prepOk=firmaPrep(c);guarda();if(!$("#sheet").hidden)cierra();pinta()}return}
  if(t.dataset.tele)return abreTele(t.dataset.tele);
- if(t.dataset.marca){const k=t.dataset.marca;(local.listo=local.listo||{})[k]=!local.listo[k];guarda();if(t.dataset.hoy)return pinta();t.classList.toggle("si",local.listo[k]);cuentaListo();pinta();return t.setAttribute("aria-pressed",local.listo[k])}
+ if(t.dataset.marca){const k=t.dataset.marca;(local.listo=local.listo||{})[k]=!local.listo[k];guarda();if(t.dataset.hoy){const on=!!local.listo[k],c=cosas(),n=c.filter(x=>local.listo[x.k]).length;t.classList.toggle("si",on);t.setAttribute("aria-pressed",on);if(n===c.length||document.querySelector("#app .prep>#bAvisa")||(!c[0].f&&t.parentNode.querySelectorAll(".marca:not(.si)").length===0))return pinta();$("#nPrep").textContent=n?`${n} de ${c.length}`:"";$("#app .prep #bAvisa").hidden=!n;return}t.classList.toggle("si",local.listo[k]);cuentaListo();pinta();return t.setAttribute("aria-pressed",local.listo[k])}
  if(t.id==="instOk"){local.instOk=1;guarda();cierra();return pinta()}
  if(t.id==="bInst"){if(avisoInstalar){avisoInstalar.prompt();avisoInstalar=null;return}return hojaInstalar()}
  if(t.id==="bPago")return hojaPago();
@@ -462,15 +472,23 @@ if("serviceWorker" in navigator&&isSecureContext)navigator.serviceWorker.registe
 </script>
 <script>
 (async()=>{
- const G="lema-k:"+location.pathname;let k=location.hash.slice(1);
- try{k?localStorage.setItem(G,k):k=localStorage.getItem(G)||""}catch(e){}
- try{
-  const b=new Uint8Array(await (await fetch("datos.bin")).arrayBuffer());
-  const raw=Uint8Array.from(atob(k.replace(/-/g,"+").replace(/_/g,"/")),c=>c.charCodeAt(0));
-  const llave=await crypto.subtle.importKey("raw",raw,"AES-CBC",false,["decrypt"]);
-  window.__D=JSON.parse(new TextDecoder().decode(await crypto.subtle.decrypt({name:"AES-CBC",iv:b.slice(0,16)},llave,b.slice(16))));
- }catch(e){document.getElementById("app").innerHTML='<p style="text-align:center;padding:60px 20px">Abre el enlace que te envió Lema.</p>';return}
+ const G="lema-k:"+location.pathname,app=document.getElementById("app");
+ let guardada="";try{guardada=localStorage.getItem(G)||""}catch(e){}
+ const pide=()=>fetch("datos.bin",{cache:"no-cache"}).then(r=>{if(!r.ok)throw 0;return r.arrayBuffer()}).then(x=>new Uint8Array(x));
+ const nota=(t,campo)=>{app.innerHTML='<div style="text-align:center;padding:60px 4px"><p>'+t+'</p>'+(campo?'<input id="pega" placeholder="Pega tu enlace" style="width:100%;font-size:16px;padding:14px;border-radius:14px;border:1px solid #d1d1d6"><div class="gap"></div>':'')+'<button class="btn" id="otra">'+(campo?"Abrir":"Reintentar")+'</button></div>';
+  document.getElementById("otra").onclick=()=>{const v=campo?document.getElementById("pega").value.split("#")[1]:"";if(v)location.hash=v.trim();location.reload()}};
+ let b;try{b=await pide()}catch(e){return nota("Sin conexión. Intenta otra vez.")}
+ let k;
+ for(const x of [location.hash.slice(1),guardada]){ if(!x)continue;
+  try{const raw=Uint8Array.from(atob(x.replace(/-/g,"+").replace(/_/g,"/")),c=>c.charCodeAt(0));
+   const llave=await crypto.subtle.importKey("raw",raw,"AES-CBC",false,["decrypt"]);
+   window.__D=JSON.parse(new TextDecoder().decode(await crypto.subtle.decrypt({name:"AES-CBC",iv:b.slice(0,16)},llave,b.slice(16))));k=x;break}catch(e){}
+ }
+ if(!k)return nota("Abre el enlace que te envió Lema, o pégalo aquí.",true);
+ try{localStorage.setItem(G,k)}catch(e){}
+ if(location.hash.slice(1)!==k)history.replaceState(history.state,"","#"+k);
  const s=document.createElement("script");s.textContent=document.getElementById("codigo").textContent.replace("/*DATOS*/null/*FIN*/","window.__D");document.body.appendChild(s);
+ addEventListener("visibilitychange",async()=>{if(document.hidden||!document.getElementById("sheet").hidden)return;try{const n=await pide();if(n.length!==b.length||n.some((v,i)=>v!==b[i]))location.reload()}catch(e){}});
 })();
 </script>
 </body>
